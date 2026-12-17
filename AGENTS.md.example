@@ -1,0 +1,8 @@
+# Optional workflow instructions
+
+Copy this snippet into an applicable `AGENTS.md` to opt in:
+
+- Choose phases by complexity, uncertainty, and risk. For simple changes, use `implement` and verify. For moderate changes, use `investigate`, then `plan`, then `implement` and verify. For complex or high-risk changes, investigate, plan, obtain approval where required, implement, run an independent `pr-review`, resolve verified findings, and verify the final result.
+- Honor explicitly requested phases and approval boundaries. Stop after an investigation-only, plan-only, or review-only request. A skill never authorizes actions beyond the user's request; don't ask for redundant approval when implementation is already authorized and no significant decision remains.
+- Reuse verified context instead of repeating work. For substantial tasks, keep `.agent/investigation.md` and `.agent/plan.md` concise and current so work can resume across sessions. Skip unnecessary artifacts and handoffs.
+- Use built-in subagents when independent investigation, design evaluation, parallel work, or fresh review adds value. Verify their findings and report any limits on review or verification.

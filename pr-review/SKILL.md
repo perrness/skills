@@ -1,20 +1,11 @@
 ---
 name: pr-review
 description: >
-  Thorough, senior-level code review of a GitHub pull request, a git branch, or
-  both (e.g. a PR plus local unpushed work), combining its own review with a
-  parallel code-review sub-agent for a second opinion. Reviews for
-  correctness, production failure scenarios, architecture and repo
-  conventions, security, concurrency, data consistency, backwards
-  compatibility, meaningful missing tests, SOLID/DRY, clean code, readability
-  and modern idioms, then reports merged findings ranked from most to least
-  important. Use this skill whenever the user asks to review, check, look
-  over, sanity-check or "give feedback on" a PR, pull request, branch, diff,
-  changeset or their local changes; pastes a GitHub PR URL or number; asks
-  "is this ready to merge?" or "anything wrong with my changes?"; or wants a
-  second opinion before approving or opening a PR — even if they don't say
-  "code review" explicitly. Prefer this over invoking the code-review agent
-  directly.
+  Independently review a pull request, branch, diff, or local implementation.
+  Check requirements, correctness, regressions, failure paths, security,
+  concurrency, consistency, performance, compatibility, architecture,
+  complexity, and missing tests. Use for code review, merge-readiness checks,
+  or an independent review after a complex or high-risk implementation.
 ---
 
 # PR / Branch Review
@@ -33,6 +24,7 @@ Interpret the request into one of these targets:
 
 | User says | Target | Diff |
 |---|---|---|
+| review this implementation or a supplied diff | specified change | exact range or working-tree changes in scope, including relevant untracked files |
 | PR number / URL | that PR | PR base → PR head |
 | branch name | that branch | merge-base(default branch, branch) → branch |
 | "my branch", "my changes", nothing specific | current branch | merge-base(default branch, HEAD) → working tree (include staged + unstaged) |
@@ -42,6 +34,10 @@ If the current branch has an open PR (`gh pr view --json number` succeeds), trea
 "review my branch" as reviewing that PR and also include any local, unpushed
 work — that's the usual meaning of "both". Only ask the user if the target is
 genuinely ambiguous (e.g. several candidate PRs).
+
+For an explicitly scoped local review, use that scope instead of widening it to
+an open PR or unrelated worktree changes. Use local source and tests; remote
+metadata, discussion, and CI are only relevant when a PR is in scope.
 
 Useful commands (adapt as needed):
 
@@ -75,23 +71,29 @@ and remove it when done (`git worktree remove /tmp/review-<N>`). Never
 
 ## 2. Launch the second-opinion reviewer
 
-As soon as the target is resolved, start the built-in **`code-review`** agent in
-**background** mode so it works in parallel while you do your own review. Two
-independent passes catch more, and a finding both reviewers reach on their own
-is much more likely to be real.
+As soon as the target is resolved, delegate a read-only review to a built-in
+subagent with fresh context whenever supported. Prefer a dedicated reviewer
+(such as `code-review`); otherwise use a built-in general-purpose subagent.
+Run it in parallel with your own review where supported.
 
 Give it everything it needs, since it has none of your context:
 
 - Repo path to review in — the user's repo if the target is the current
   branch/working tree, otherwise the temporary worktree from step 1.
-- Exact diff range (`origin/<base>...<head-sha>`) and, for "both", which
-  local commits / uncommitted changes are in scope.
-- PR title/body or a one-paragraph summary of the change's intent.
+- The Git diff, or the exact commands and paths to retrieve it, including
+  relevant new files and which local changes are in scope.
+- Original requirements and acceptance criteria, including relevant PR or
+  issue context. Point the reviewer to applicable repository instructions
+  and give it access to the relevant source and tests. Do not prime it with
+  implementation rationale or prior conclusions.
 - The focus areas: correctness, production failure scenarios, security,
-  data consistency, concurrency, backwards compatibility, architecture,
-  meaningful missing tests.
+  data consistency, concurrency, performance, backward compatibility,
+  architecture, unnecessary complexity, and meaningful missing tests.
 - Ask it to return each finding with `file:line`, a concrete failure
-  scenario, a severity (Blocker / High / Medium / Low) and its confidence.
+  scenario, impact, a recommended fix, and a severity (Critical / High /
+  Medium / Low) in descending order. Ask it to trace and verify code paths,
+  distinguish confirmed defects from potential risks, and state explicitly
+  when it found no actionable issues and what it could not verify.
 
 Don't wait on it or poll — continue with steps 3–4. If the agent isn't
 available or fails, carry on alone and note "second-opinion reviewer
@@ -129,7 +131,7 @@ detailed checklist for each lens is in
 [references/review-checklist.md](references/review-checklist.md) — read it
 before reviewing.
 
-1. **Correctness** — does it do what it claims, for all inputs, including edge cases?
+1. **Correctness** — does it meet the requirements and acceptance criteria without regressions, including edge cases?
 2. **Production failure scenarios** — timeouts, partial failure, retries, bad input, load, missing config, deploy/rollback.
 3. **Security** — authz/authn, injection, secrets, PII, trust boundaries.
 4. **Data consistency** — transactions, idempotency, migrations, invariants, dual writes.
@@ -137,7 +139,8 @@ before reviewing.
 6. **Backwards compatibility** — API/event/schema/config contracts, rolling deploys, old clients/data.
 7. **Architecture** — fits repo layering and boundaries, right responsibility in the right place, coupling.
 8. **Meaningful missing tests** — untested behaviour the change introduces or fixes.
-9. **Design & maintainability** — SOLID, DRY (without premature abstraction), clean code, naming, readability, modern idioms for the language/framework version actually used.
+9. **Performance** — excessive work, I/O, latency, or resource use under realistic loads.
+10. **Design & maintainability** — unnecessary complexity, SOLID, DRY (without premature abstraction), and readability for the language/framework version actually used.
 
 ### Keep the signal high
 
@@ -162,7 +165,7 @@ before reviewing.
 
 ## 5. Merge with the sub-agent's findings
 
-When the `code-review` agent finishes, read its result once and combine it
+When the independent reviewer finishes, read its result once and combine it
 with your own list:
 
 1. **De-duplicate** by root cause, not wording. If both of you found it, keep
@@ -187,11 +190,10 @@ severities:
 
 | Severity | Meaning | Typical examples |
 |---|---|---|
-| 🔴 **Blocker** | Must fix before merge. Will cause an incident, data loss/corruption, security hole, or breaks consumers. | auth bypass, non-idempotent payment retry, destructive migration, removed field still consumed |
+| 🔴 **Critical** | Must fix before merge. Will cause an incident, data loss/corruption, security hole, or breaks consumers. | auth bypass, non-idempotent payment retry, destructive migration, removed field still consumed |
 | 🟠 **High** | Should fix before merge. Likely bug or failure under realistic conditions. | unhandled timeout path, race on shared state, wrong transaction boundary, missing test for core new logic |
 | 🟡 **Medium** | Fix soon. Real maintainability/robustness cost or a less likely failure. | layering violation, duplicated business rule, leaky abstraction, unclear error handling |
-| 🔵 **Low** | Worth improving; won't hurt much if left. | naming, small readability, minor modernisation |
-| ⚪ **Nit** | Optional polish. Keep this list short — or omit it. | tiny wording, trivially simpler expression |
+| 🔵 **Low** | Worth improving; limited impact if left. | misleading name obscuring a real constraint, localized unnecessary complexity |
 
 Within a severity, put higher-confidence, wider-blast-radius and `[both]`
 findings first. Give each finding a confidence (High / Medium / Low).
@@ -204,16 +206,16 @@ Write the report in chat using this structure. Number findings continuously
 across severities so the user can refer to them ("fix 1–3").
 
 ```markdown
-# Review: <PR #N title | branch name>
+# Review: <PR, branch, or implementation>
 
 **Scope:** <base>...<head> · <files> files · +<add>/−<del> · <what was reviewed lightly or skipped, if anything>
-**Reviewers:** primary + code-review sub-agent (<n> shared, <n> sub-agent only, <n> sub-agent findings dropped as false positives)
+**Reviewers:** primary + independent subagent, or note if unavailable
 **Verdict:** <Request changes | Approve with comments | Approve> — <one sentence why>
 **CI:** <passing / failing (which) / not available>
 
 ## Findings
 
-### 🔴 Blocker
+### 🔴 Critical
 1. **<Short, specific title>** — `path/to/file.ext:120-134` · Confidence: High · [both]
    **Problem:** <what is wrong, concretely>
    **Impact:** <the failure scenario: when it happens, who/what is affected>
@@ -227,9 +229,6 @@ across severities so the user can refer to them ("fix 1–3").
 
 ### 🔵 Low
 ...
-
-### ⚪ Nits
-- `file:line` — <one line each>
 
 ## Missing tests
 Behaviour-focused gaps only, most important first:
@@ -250,6 +249,6 @@ Guidelines for the report:
 - Use `path:line` references that exist in the **head** version of the file.
 - When reviewing "both", tag findings that only exist in local unpushed or
   uncommitted work with `(local, not in PR)`.
-- If there's nothing significant, say so plainly with a short verdict instead
-  of inventing findings to fill the template.
+- If there are no actionable issues, say so explicitly and describe any
+  remaining verification limits. Never invent findings to fill the template.
 - Clean up any temporary worktree before finishing.
