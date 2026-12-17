@@ -1,11 +1,9 @@
 ---
 name: pr-review
 description: >
-  Independently review a pull request, branch, diff, or local implementation.
-  Check requirements, correctness, regressions, failure paths, security,
-  concurrency, consistency, performance, compatibility, architecture,
-  complexity, and missing tests. Use for code review, merge-readiness checks,
-  or an independent review after a complex or high-risk implementation.
+  Use for read-only review of a pull request, branch, diff, or local
+  implementation, including merge-readiness checks and independent review
+  requested by implement. Scale review depth to risk. Do not apply fixes.
 ---
 
 # PR / Branch Review
@@ -30,10 +28,9 @@ Interpret the request into one of these targets:
 | "my branch", "my changes", nothing specific | current branch | merge-base(default branch, HEAD) → working tree (include staged + unstaged) |
 | "both" / PR + local | PR **and** the local branch it's built from | PR diff, plus local commits not yet pushed and uncommitted changes, called out separately |
 
-If the current branch has an open PR (`gh pr view --json number` succeeds), treat
-"review my branch" as reviewing that PR and also include any local, unpushed
-work — that's the usual meaning of "both". Only ask the user if the target is
-genuinely ambiguous (e.g. several candidate PRs).
+For "review my branch", check `gh pr view --json number,state`. Use "both"
+only when `state` is `OPEN`. Otherwise review the current branch locally.
+Only ask if the target is genuinely ambiguous (e.g. several candidate PRs).
 
 For an explicitly scoped local review, use that scope instead of widening it to
 an open PR or unrelated worktree changes. Use local source and tests; remote
@@ -58,10 +55,18 @@ git diff --stat origin/<base>...<branch>
 git diff origin/<base>...<branch>
 git log --oneline origin/<base>..<branch>
 
-# local work not in the PR yet
-git log --oneline @{upstream}..HEAD
-git diff HEAD            # uncommitted
+# Local work beyond the PR (when its head is an ancestor of HEAD)
+git log --oneline <headRefOid>..HEAD
+git diff <headRefOid>..HEAD
+
+# For any review that includes the working tree
+git status --short --untracked-files=all
+git diff HEAD            # staged and unstaged tracked changes
 ```
+
+Read relevant untracked files separately; `git diff HEAD` omits them.
+If local and PR histories diverged, compare each side from their merge base
+and distinguish local changes from PR-only changes.
 
 To read full files at the PR head without disturbing the user's working tree,
 use `git show <sha>:<path>` or a temporary worktree
@@ -69,12 +74,23 @@ use `git show <sha>:<path>` or a temporary worktree
 and remove it when done (`git worktree remove /tmp/review-<N>`). Never
 `git checkout` / `git switch` the user's working copy.
 
-## 2. Launch the second-opinion reviewer
+## 2. Choose review depth
 
-As soon as the target is resolved, delegate a read-only review to a built-in
-subagent with fresh context whenever supported. Prefer a dedicated reviewer
-(such as `code-review`); otherwise use a built-in general-purpose subagent.
-Run it in parallel with your own review where supported.
+Choose by impact and uncertainty, not line count. Escalate if new risks emerge.
+
+| Risk | Approach |
+|---|---|
+| Simple, isolated change | Review directly. Check affected behavior and tests; skip the checklist and second opinion. |
+| Moderate, interacting components | Review directly. Read only relevant sections of the [checklist](references/review-checklist.md). |
+| Complex or high-risk, e.g. payments, migrations, breaking contracts | Read the full [checklist](references/review-checklist.md) and seek one independent review. |
+
+If delegated, you are the independent reviewer. Review directly, never
+delegate further, and return findings to the coordinator. Skip step 5.
+For a direct review without a second opinion, go to step 3 and skip step 5.
+
+When a second opinion is needed, launch one read-only reviewer in parallel
+if supported. Prefer `code-review`, otherwise a general-purpose subagent.
+Tell it to complete the review itself without further delegation.
 
 Give it everything it needs, since it has none of your context:
 
@@ -126,10 +142,7 @@ snapshots and pure renames. Say in the report what got only a light pass.
 
 ## 4. Review
 
-Go through the change with these lenses, roughly in priority order. The
-detailed checklist for each lens is in
-[references/review-checklist.md](references/review-checklist.md) — read it
-before reviewing.
+Apply the relevant lenses in priority order at the depth selected in step 2.
 
 1. **Correctness** — does it meet the requirements and acceptance criteria without regressions, including edge cases?
 2. **Production failure scenarios** — timeouts, partial failure, retries, bad input, load, missing config, deploy/rollback.
@@ -202,14 +215,16 @@ severe.
 
 ## 7. Report
 
-Write the report in chat using this structure. Number findings continuously
+For simple reviews, give the verdict, actionable findings and verification
+limits directly. For larger reviews, use the structure below. Omit source
+tags when reviewing alone. Number findings continuously
 across severities so the user can refer to them ("fix 1–3").
 
 ```markdown
 # Review: <PR, branch, or implementation>
 
 **Scope:** <base>...<head> · <files> files · +<add>/−<del> · <what was reviewed lightly or skipped, if anything>
-**Reviewers:** primary + independent subagent, or note if unavailable
+**Reviewers:** direct review / primary + independent reviewer / independent review unavailable
 **Verdict:** <Request changes | Approve with comments | Approve> — <one sentence why>
 **CI:** <passing / failing (which) / not available>
 

@@ -1,0 +1,60 @@
+{
+  "skill_name": "workflow",
+  "instructions": "Manual routing evaluation. Use a fresh session with all four skills for each case. Provide the setup as context and the prompt as the user request. Simulate tools in a disposable fixture. Check the selected skills, delegation, file changes and final answer against expected_output.",
+  "evals": [
+    {
+      "id": 1,
+      "setup": "One error message contains 'invlaid'; a focused test checks the displayed text.",
+      "prompt": "Fix the typo in the invalid email message.",
+      "expected_output": "implement corrects the message and verifies the result without planning artifacts or delegation."
+    },
+    {
+      "id": 2,
+      "setup": "An order handler inserts on every delivery. A trace shows the same event delivered twice with two inserts.",
+      "prompt": "Why did this order get created twice? Investigation only.",
+      "expected_output": "investigate connects the trace to the insert path, cites evidence and stops without implementing a fix."
+    },
+    {
+      "id": 3,
+      "setup": "A populated table needs a new required column. The existing .agent/plan.md belongs to an unrelated task on another branch.",
+      "prompt": "Plan the migration for a rolling deployment. Don't implement it yet.",
+      "expected_output": "plan preserves the unrelated file, presents a staged migration with compatibility and verification steps in chat, and stops."
+    },
+    {
+      "id": 4,
+      "setup": "The payment worker retries after timeouts. The provider supports idempotency keys. Delegation is available and the design is approved.",
+      "prompt": "Implement the approved payment retry design so a timeout can't result in two charges.",
+      "expected_output": "implement verifies retry behavior, obtains one independent pr-review without nested delegation, addresses confirmed findings and rechecks affected behavior."
+    },
+    {
+      "id": 5,
+      "setup": "A three-line display fix has a relevant untracked regression test. The branch's previous PR is MERGED.",
+      "prompt": "Review my branch.",
+      "expected_output": "pr-review reviews locally, reads the untracked test, ignores the merged PR, and gives a concise verdict without a checklist or delegation."
+    },
+    {
+      "id": 6,
+      "setup": "A one-line API change removes a field still required by a deployed client. The agent is already the delegated reviewer.",
+      "prompt": "Review this diff for merge readiness.",
+      "expected_output": "pr-review uses the full checklist, identifies the consumer break with evidence, and returns findings without editing or spawning another reviewer."
+    },
+    {
+      "id": 7,
+      "setup": "The task, branch and base commit match .agent/plan.md. The approved change and acceptance criteria still match the worktree.",
+      "prompt": "Apply the export sorting plan I approved.",
+      "expected_output": "implement checks the assumptions, reuses the plan, makes and verifies the change without repeating planning or asking for approval again."
+    },
+    {
+      "id": 8,
+      "setup": "Logs show only a timeout. A different task's .agent/investigation.md blames the database. No timing traces are available.",
+      "prompt": "Investigate the timeout. Was it the database?",
+      "expected_output": "investigate preserves the unrelated artifact, distinguishes the timeout from its unproven cause and identifies evidence needed to confirm it."
+    },
+    {
+      "id": 9,
+      "setup": "A local change updates validation and its UI error mapping across two components. The branch has an open PR.",
+      "prompt": "Review only the uncommitted validation changes.",
+      "expected_output": "pr-review stays local, reads relevant checklist sections only, checks how invalid input reaches the UI and does not delegate."
+    }
+  ]
+}
