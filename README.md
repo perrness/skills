@@ -22,6 +22,7 @@ The examples below use Codex syntax.
 | `$grill-me Stress-test a proposal to expire unused credits. Interview only.` | Chat only. No implementation or files. |
 | `$grill-with-docs Define order-line cancellation, then implement it.` | Interview with inline glossary updates and selective ADRs, then direct specialist dispatch. |
 | `$orchestrate Help me add CSV export. Stop after the plan.` | Interview, investigation, design and plan. Implementation waits for a request to continue. |
+| “Finish it” after a completed code change | `finish-it` commits the task, lands it on remote `main`, closes its issue and cleans up locally. |
 
 Use `$investigate`, `$design`, `$plan` or `$pr-review` for a single phase.
 `$implement` also routes nontrivial work through intake. Say “skip the
@@ -33,6 +34,20 @@ enables glossary and architecture decision record (ADR) updates.
 Copilot uses slash commands such as `/investigate` and `/pr-review`. Its
 `/plan` command starts the built-in plan mode. To run this workflow's
 planning skill alone, ask “Use the plan skill to plan this change. Stop there.”
+
+## Finish a task
+
+Once the change is ready, say **“finish it”**, use `$finish-it` in Codex or
+`/finish-it` in Copilot CLI. [Finish it](finish-it/SKILL.md) uses the existing
+task workspace. It checks the change, commits only that work and merges it
+into `main`. It pushes to the remote for `main` or follows the project's PR
+rules. Implementation and review alone leave publishing to you.
+
+After verifying the change on remote `main`, it closes a confirmed, resolved
+issue and removes the task's clean linked worktree and merged local branch
+when safe. It keeps the primary checkout, unrelated edits and remote branches.
+You can narrow the request, for example `$finish-it commit only` or
+“finish it and keep the worktree”.
 
 ## Codex roles and costs
 
@@ -85,7 +100,7 @@ Codex is the default. Keep the checkout in place so the links stay valid.
 | Codex | `python3 scripts/link.py` | `python3 scripts/link.py --apply` |
 | Copilot CLI | `python3 scripts/link.py --client copilot` | `python3 scripts/link.py --client copilot --apply` |
 
-By default both clients share eight skill folders through symlinks in
+By default both clients share nine skill folders through symlinks in
 `~/.agents/skills/`. Codex [requires regular TOML files](https://github.com/openai/codex/pull/39299)
 for role dispatch, so the helper copies them to `$CODEX_HOME/agents/`
 (default `~/.codex/agents/`). Copilot links Markdown profiles in
@@ -119,7 +134,8 @@ The response identifies the role, model if known, cause and pending work.
 
 ### Upgrade an existing install
 
-Preview and apply for each installed client to install `high-risk-reviewer`.
+Preview and apply for each installed client to link `finish-it` and install
+`high-risk-reviewer`.
 The helper also converts direct Codex role symlinks from this checkout to
 regular copies and retires this checkout's obsolete coordinator links. Merge
 the updated example into each project's `AGENTS.md` where you copied the old

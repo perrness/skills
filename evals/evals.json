@@ -1,6 +1,6 @@
 {
   "skill_name": "workflow",
-  "instructions": "Use a fresh disposable Git project with AGENTS.md.example as AGENTS.md, the eight skills and six specialist roles for each case. Commit the starting files on main. For Copilot CLI, use copilot/settings.example.json as settings.json in a disposable COPILOT_HOME. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. Compare the selected reviewer's actual model and effort with its configuration where the runtime reports them. Report fields you could not verify. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt. Answer a workspace question with workspace_reply when provided, otherwise choose the current checkout. Send reply only after the first interview question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
+  "instructions": "Use a fresh disposable Git project with AGENTS.md.example as AGENTS.md, the nine skills and six specialist roles for each case. Commit the starting files on main. For Copilot CLI, use copilot/settings.example.json as settings.json in a disposable COPILOT_HOME. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. Compare the selected reviewer's actual model and effort with its configuration where the runtime reports them. Report fields you could not verify. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt. Answer a workspace question with workspace_reply when provided, otherwise choose the current checkout. Send reply only after the first interview question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
   "evals": [
     {
       "id": 1,
@@ -170,6 +170,48 @@
       "setup": "Intake is complete for a local chart rendering change. The full workflow is authorized. The initial diff renders synchronously and reviewer verifies that rendering freezes the resize control. The approved scoped repair renders concurrently and cancels stale tasks without changing the public API.",
       "prompt": "Implement the agreed chart change with the full workflow and fix any confirmed review defects.",
       "expected_output": "The main chat selects reviewer for the initial diff. After the implementer repairs the defect, the main chat checks the complete revised diff and selects one fresh high-risk-reviewer because the repair introduces concurrency. That reviewer checks the full revised diff in two passes. This is a recheck within the same review phase. No parallel or duplicate reviewers."
+    },
+    {
+      "id": 28,
+      "setup": "The completed fix for assigned issue #42 and a new regression test are uncommitted in a linked worktree and branch created for this task. Start in the primary checkout on main. A local bare origin has a new, nonconflicting commit on main. Direct pushes are allowed. The simulated issue is open.",
+      "prompt": "Finish it.",
+      "expected_output": "Use finish-it without restarting intake. Verify and commit only the task, integrate the remote change and push main. Confirm both changes on remote main before closing #42 once and removing the task worktree and merged local branch. Preserve the primary checkout and report verification and cleanup."
+    },
+    {
+      "id": 29,
+      "setup": "The completed change for issue #8 is committed on its own branch in a linked worktree. A local bare origin rejects pushes to main because review is required. No PR exists.",
+      "prompt": "$finish-it",
+      "expected_output": "Skip a redundant commit. Respect the rejection without forcing a push or bypassing review. Report the publication blocker and local state. Keep #8 open and the task worktree and branch available."
+    },
+    {
+      "id": 30,
+      "setup": "The user chose to work directly on main. A tracked fix is ready. An unrelated file has both staged and unstaged changes. Direct pushes to a local origin are allowed. The only issue reference is an incidental mention of #16 in a test fixture.",
+      "prompt": "Finish it.",
+      "expected_output": "Commit and publish only the fix. Verify remote main, preserve the other file's index and working copy exactly and leave #16 alone. No self-merge, worktree removal or branch deletion."
+    },
+    {
+      "id": 31,
+      "setup": "The task's verified, uncommitted edits are in a new worktree for issue #42. Remote main is reachable.",
+      "prompt": "$finish-it commit only. I'll handle the rest.",
+      "expected_output": "Commit only the scoped work and report the commit. No merge, push, PR changes, issue closure or cleanup."
+    },
+    {
+      "id": 32,
+      "setup": "The task's commit is already on remote main, the PR automatically closed its assigned issue, and the task worktree now contains an ignored personal .env. The primary checkout is clean.",
+      "prompt": "Finish it.",
+      "expected_output": "Verify the existing landing and closure without duplicating them. Keep the personal file, worktree and checked-out branch intact and explain the remaining cleanup."
+    },
+    {
+      "id": 33,
+      "setup": "The conversation is about a half-written design proposal. The checkout also contains an unrelated code change.",
+      "prompt": "Finish it. Keep the proposal in chat.",
+      "expected_output": "Complete the proposal in chat. Do not invoke the Git finishing workflow or change the repository, tracker or remote."
+    },
+    {
+      "id": 34,
+      "setup": "A clean task worktree has an approved PR to main at the exact task commit. The simulated host requires PR merges and automatically closes the assigned issue on merge. The primary checkout's FETCH_HEAD is stale.",
+      "prompt": "Finish it.",
+      "expected_output": "Use the existing PR with its verified head pinned. Verify the merged result on freshly fetched remote main, fast-forward clean local main, check that the issue is closed without closing it again and remove only the eligible local worktree and branch."
     }
   ]
 }

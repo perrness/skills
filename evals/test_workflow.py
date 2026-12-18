@@ -15,7 +15,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = {"orchestrate", "grill-me", "grill-with-docs", "investigate",
-          "design", "plan", "implement", "pr-review"}
+          "design", "plan", "implement", "pr-review", "finish-it"}
 REVIEW_MODELS = {"reviewer": "gpt-6.2-sol", "high-risk-reviewer": "gpt-6.3-astra"}
 ROLES = {"investigator", "designer", "planner", "implementer", *REVIEW_MODELS}
 

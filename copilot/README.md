@@ -7,7 +7,7 @@ choices stay local to each machine. The installer leaves settings alone.
 
 ## Set up a session
 
-1. Start `copilot` in the project. Check the eight skills with `/skills list`
+1. Start `copilot` in the project. Check the nine skills with `/skills list`
    and browse the six roles with `/agent`.
 2. Pick an explicit session model and effort with `/model` for the main
    chat's interview and orchestration. With Auto, subagents
@@ -34,8 +34,8 @@ choices stay local to each machine. The installer leaves settings alone.
    stops that assignment and dependent work, keeps completed results and
    reports what remains.
 
-When upgrading, preview and apply the installer again to link
-`high-risk-reviewer` and retire the old coordinator link from this checkout.
+When upgrading, preview and apply the installer again to link `finish-it`
+and `high-risk-reviewer` and retire the old coordinator link from this checkout.
 Merge the updated project routing rules where you copied them. In your local
 settings, change the prior Opus `reviewer` entry to `gpt-6.2-sol` and add
 `high-risk-reviewer` with `gpt-6.3-astra`. Use high effort and required

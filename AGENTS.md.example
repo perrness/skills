@@ -3,6 +3,9 @@
 Apply these routing rules in the main conversation. A delegated agent follows
 its assigned role directly. Only the main conversation dispatches specialists.
 
+- When the user says “finish it” for a completed coding task or invokes
+  `finish-it`, use that skill in the existing task workspace. Honor any
+  limits on publishing or cleanup. Never run it automatically after review.
 - Honor the requested endpoint. Use `grill-me`, `investigate`, `design`, `plan`
   or `pr-review` for that phase alone and stop. For a workflow with a stopping
   point, run `orchestrate` only through that phase regardless of size. Use
