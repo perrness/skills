@@ -5,10 +5,11 @@ description: Coordinate a software change from a grilling session through specia
 
 # Orchestrate
 
-The main chat owns the interview and the final answer. One coordinator owns
-the specialists. If you are the delegated `orchestrator`, go straight to
-[coordination](references/coordination.md). Never spawn another orchestrator.
-If you are a specialist, follow only your assigned phase.
+The main chat uses the selected session model and reasoning effort to lead
+the workflow. It owns the interview, brief, specialist dispatch, decisions,
+verification and final answer. A delegated specialist follows only its
+assigned phase and returns to the main chat. Keep coordination in the main
+chat even if the retired `orchestrator` role is still installed.
 
 ## Intake in the main chat
 
@@ -24,8 +25,8 @@ If you are a specialist, follow only your assigned phase.
    | Change | Route |
    |---|---|
    | Mechanical and unambiguous, such as a typo or adding a supplied item to a display list | Use `implement` directly and run a focused check. Skip grilling, agents and artifacts unless explicitly requested. |
-   | Small, local behavior change with a clear solution | Grill, then send to the coordinator for implementation and independent review. |
-   | New feature, uncertain cause, multiple interacting components, consequential design choice or high risk such as access rules, persisted data or public contracts | Grill, then send to the coordinator for all five phases. |
+   | Small, local behavior change with a clear solution | Grill, then dispatch implementation and independent review. |
+   | New feature, uncertain cause, multiple interacting components, consequential design choice or high risk such as access rules, persisted data or public contracts | Grill, then dispatch all five phases. |
 
    A new role in an access list can be high risk. Escalate when inspection
    reveals a wider impact. Honor an explicit request to run the full workflow
@@ -37,30 +38,19 @@ If you are a specialist, follow only your assigned phase.
    the same task or honor an explicit request to skip questions. Do not
    reapprove an unchanged decision or write workflow notes by default.
 
-## Hand off and finish
+## Coordinate and finish
 
-Spawn the **`orchestrator`** custom agent with the brief, selected route,
-repository path, applicable instructions, starting state, interview doc edits,
-verification expectations and exact authorizations. Select the role with
-`agent_type` where available (including Copilot's `task` tool). Use fresh
-context (`fork_turns="none"` when supported) and leave the role's model and
-effort to the client. A task name alone does not select a role. Do not
-dispatch a second team while the coordinator is active.
+Use [coordination](references/coordination.md) to dispatch fresh specialists
+directly and manage each phase. Keep the selected route, repository path,
+applicable instructions, starting state, interview doc edits, verification
+expectations and exact authorizations in the brief. Resolve factual
+questions directly and bring any remaining decisions to the user with
+evidence and a recommendation. Resume from the affected phase with the
+updated brief.
 
-If any required model cannot run, stop that assignment and dependent work.
-Preserve completed work and report the role, model if known, cause and pending
-steps. Never substitute a role or model, retry inline or take over dispatch
-to bypass this failure.
-
-For other limits such as unavailable nesting, coordinate the remaining
-phases in the main chat using [coordination](references/coordination.md).
-Preserve completed work. A coordinator can return a decision to you. Resolve
-facts directly, ask the user only about real choices, then resume from the
-affected phase with the updated brief.
-
-Wait for the outcome. Inspect the final changes including new files, check
-them against the brief and confirm fresh verification results. Run any
-missing checks you can. Report what changed, important decisions, actual
-checks and outcomes, review findings and fixes, and remaining limitations.
+Inspect the final changes including new files, check them against the brief
+and confirm fresh verification results. Run any missing checks you can.
+Report what changed, important decisions, checks and outcomes, review
+findings and fixes, and remaining limitations.
 Identify any unavailable role or independent review. Never describe inline
 work as delegated.

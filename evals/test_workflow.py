@@ -3,18 +3,20 @@
 import json
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
 import tempfile
 import tomllib
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = {"orchestrate", "grill-me", "grill-with-docs", "investigate",
           "design", "plan", "implement", "pr-review"}
-ROLES = {"orchestrator", "investigator", "designer", "planner", "implementer", "reviewer"}
+ROLES = {"investigator", "designer", "planner", "implementer", "reviewer"}
 
 
 class WorkflowTest(unittest.TestCase):
@@ -47,15 +49,22 @@ class WorkflowTest(unittest.TestCase):
         self.assertFalse(self.skills.exists())
         self.assertFalse(self.codex.exists())
         self.link("--apply")
+        agents = self.codex / "agents"
+        inodes = {p.name: p.stat().st_ino for p in agents.iterdir()}
         self.link("--apply")
+        self.assertEqual({p.name: p.stat().st_ino for p in agents.iterdir()}, inodes)
+        self.assertEqual(set(inodes), {f"{role}.toml" for role in ROLES})
         for skill in SKILLS:
             link = self.skills / skill
             self.assertTrue(link.is_symlink())
             self.assertTrue((link / "SKILL.md").samefile(ROOT / skill / "SKILL.md"))
         for role in ROLES:
-            link = self.codex / "agents" / f"{role}.toml"
-            self.assertTrue(link.is_symlink())
-            self.assertTrue(link.samefile(ROOT / "agents" / link.name))
+            target = agents / f"{role}.toml"
+            source = ROOT / "agents" / target.name
+            self.assertFalse(target.is_symlink())
+            self.assertTrue(target.is_file())
+            self.assertFalse(target.samefile(source))
+            self.assertEqual(target.read_bytes(), source.read_bytes())
         self.assertFalse(self.copilot.exists())
 
     def test_copilot_profiles_match_codex(self):
@@ -81,6 +90,239 @@ class WorkflowTest(unittest.TestCase):
                 self.assertNotIn(settings["model"], ("", "auto", "inherit"))
                 self.assertEqual(settings["modelPolicy"], "required")
                 self.assertEqual(settings["effortLevel"], "high")
+
+    def test_codex_migrates_only_direct_checkout_links(self):
+        agents = self.codex / "agents"
+        agents.mkdir(parents=True)
+        for name in ("reviewer.toml", "investigator.toml"):
+            source = ROOT / "agents" / name
+            target = agents / name
+            target.symlink_to(os.path.relpath(source, agents.resolve()))
+            self.assertTrue(target.samefile(source))
+        retired = agents / "orchestrator.toml"
+        retired.symlink_to(ROOT / "agents" / retired.name)
+        settings = self.codex / "config.toml"
+        settings.write_text("# personal settings\n")
+
+        preview = self.link().stdout
+        self.assertIn(f"Migrate  {agents / 'reviewer.toml'}", preview)
+        self.assertIn(f"Retire  {retired}", preview)
+        self.assertTrue(retired.is_symlink())
+        self.assertTrue((agents / "reviewer.toml").is_symlink())
+        self.assertFalse(self.skills.exists())
+
+        self.link("--apply")
+        self.link("--apply")
+        self.assertFalse(retired.is_symlink())
+        for name in ("reviewer.toml", "investigator.toml"):
+            with self.subTest(name=name):
+                target, source = agents / name, ROOT / "agents" / name
+                self.assertFalse(target.is_symlink())
+                self.assertFalse(target.samefile(source))
+                self.assertEqual(target.read_bytes(), source.read_bytes())
+        self.assertEqual(settings.read_text(), "# personal settings\n")
+
+    def test_codex_conflicts_block_migration_cleanup_and_new_links(self):
+        agents = self.codex / "agents"
+        agents.mkdir(parents=True)
+        source = ROOT / "agents/reviewer.toml"
+        retired = agents / "orchestrator.toml"
+        retired.symlink_to(ROOT / "agents" / retired.name)
+        migratable = agents / "planner.toml"
+        migratable.symlink_to(ROOT / "agents" / migratable.name)
+        target = agents / source.name
+        foreign = self.home / source.name
+        foreign.write_bytes(source.read_bytes())
+        chain = self.home / "chain.toml"
+        chain.symlink_to(source)
+        alias = self.home / "checkout-agents"
+        alias.symlink_to(source.parent)
+        scenarios = {
+            "foreign": foreign,
+            "chain": chain,
+            "directory alias": alias / source.name,
+            "different bytes": None,
+        }
+        for scenario, destination in scenarios.items():
+            with self.subTest(scenario=scenario):
+                if destination is None:
+                    target.write_text("personal version")
+                else:
+                    target.symlink_to(destination)
+                inode = target.lstat().st_ino
+                result = self.link("--apply", check=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"Conflict  {target}", result.stdout)
+                self.assertEqual(target.lstat().st_ino, inode)
+                if destination is None:
+                    self.assertFalse(target.is_symlink())
+                    self.assertEqual(target.read_text(), "personal version")
+                else:
+                    self.assertEqual(target.readlink(), destination)
+                self.assertTrue(retired.is_symlink())
+                self.assertTrue(migratable.is_symlink())
+                self.assertFalse(self.skills.exists())
+                target.unlink()
+
+    def test_codex_rejects_a_hard_link_to_the_source(self):
+        checkout = self.repo / "checkout"
+        script = checkout / "scripts/link.py"
+        script.parent.mkdir(parents=True)
+        shutil.copyfile(ROOT / "scripts/link.py", script)
+        source = checkout / "agents/reviewer.toml"
+        source.parent.mkdir()
+        shutil.copyfile(ROOT / "agents" / source.name, source)
+        target = self.codex / "agents" / source.name
+        target.parent.mkdir(parents=True)
+        target.hardlink_to(source)
+        result = self.command(sys.executable, script, "--apply", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(f"Conflict  {target}", result.stdout)
+        self.assertTrue(target.samefile(source))
+
+    def test_codex_preserves_malformed_checkout_links(self):
+        for index, suffix in enumerate(("/", "/.")):
+            with self.subTest(suffix=suffix):
+                codex = self.home / f"codex-{index}"
+                self.env["CODEX_HOME"] = str(codex)
+                agents = codex / "agents"
+                agents.mkdir(parents=True)
+                target = agents / "investigator.toml"
+                retired = agents / "orchestrator.toml"
+                target_payload = str(ROOT / "agents" / target.name) + suffix
+                retired_payload = str(ROOT / "agents" / retired.name) + suffix
+                os.symlink(target_payload, target)
+                os.symlink(retired_payload, retired)
+                result = self.link("--apply", check=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn(f"Conflict  {target}", result.stdout)
+                self.assertEqual(os.readlink(target), target_payload)
+                target.unlink()
+                self.link("--apply")
+                self.assertEqual(os.readlink(retired), retired_payload)
+
+    def test_migration_and_retirement_preserve_replacement_after_ownership_check(self):
+        installer = runpy.run_path(str(ROOT / "scripts/link.py"))
+        verify = installer["verify_owned_link"]
+        agents = self.codex / "agents"
+        agents.mkdir(parents=True)
+        personal_link = str(ROOT / "agents/orchestrator.toml") + "/."
+
+        def replace_after_check(target, source, expected, *, displaced=None):
+            verify(target, source, expected, displaced=displaced)
+            if displaced is None:
+                target.unlink()
+                if target.name == "orchestrator.toml":
+                    os.symlink(personal_link, target)
+                else:
+                    target.write_bytes(b"personal role")
+
+        for action, name in (("Migrate", "reviewer.toml"), ("Retire", "orchestrator.toml")):
+            with self.subTest(action=action):
+                source = ROOT / "agents" / name
+                target = agents / name
+                target.symlink_to(source)
+                expected = target.lstat()
+                data = source.read_bytes() if action == "Migrate" else None
+                apply = installer["apply"]
+                with patch.dict(apply.__globals__, verify_owned_link=replace_after_check):
+                    with self.assertRaisesRegex(SystemExit, "changed after preflight"):
+                        apply(action, source, target, expected, data)
+                if action == "Retire":
+                    self.assertEqual(os.readlink(target), personal_link)
+                else:
+                    self.assertEqual(target.read_bytes(), b"personal role")
+                self.assertEqual(list(agents.iterdir()), [target])
+                target.unlink()
+
+    def test_keeps_displaced_personal_file_if_public_path_is_claimed_again(self):
+        installer = runpy.run_path(str(ROOT / "scripts/link.py"))
+        verify = installer["verify_owned_link"]
+        apply = installer["apply"]
+        target = self.codex / "agents/reviewer.toml"
+        source = ROOT / "agents" / target.name
+        target.parent.mkdir(parents=True)
+        target.symlink_to(source)
+        expected = target.lstat()
+
+        def replace_before_each_check(target, source, expected, *, displaced=None):
+            if displaced is None:
+                verify(target, source, expected)
+                target.unlink()
+                target.write_bytes(b"first personal role")
+            else:
+                target.write_bytes(b"second personal role")
+                verify(target, source, expected, displaced=displaced)
+
+        data = source.read_bytes()
+        with patch.dict(apply.__globals__, verify_owned_link=replace_before_each_check):
+            with self.assertRaisesRegex(SystemExit, "could not be restored") as error:
+                apply("Migrate", source, target, expected, data)
+        recovery, = target.parent.glob(".skills-install-*/reviewer.toml")
+        self.assertIn(str(recovery), str(error.exception))
+        self.assertEqual(target.read_bytes(), b"second personal role")
+        self.assertEqual(recovery.read_bytes(), b"first personal role")
+        self.assertEqual(source.read_bytes(), data)
+
+    def test_copilot_retires_both_checkout_aliases_after_preflight(self):
+        agents = self.copilot / "agents"
+        agents.mkdir(parents=True)
+        source = ROOT / "copilot/agents/orchestrator.agent.md"
+        retired = (agents / "orchestrator.agent.md", agents / "orchestrator.md")
+        retired[0].symlink_to(source)
+        retired[1].symlink_to(os.path.relpath(source, agents.resolve()))
+        self.assertEqual(retired[1].resolve(), source)
+        conflict = agents / "reviewer.md"
+        conflict.write_text("personal reviewer")
+        result = self.link("--client", "copilot", "--apply", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertTrue(all(path.is_symlink() for path in retired))
+        self.assertFalse(self.skills.exists())
+        conflict.unlink()
+        preview = self.link("--client", "copilot").stdout
+        for path in retired:
+            self.assertIn(f"Retire  {path}", preview)
+            self.assertTrue(path.is_symlink())
+        self.link("--client", "copilot", "--apply")
+        self.assertEqual({p.name for p in agents.iterdir()}, {f"{r}.agent.md" for r in ROLES})
+        self.assertIn("Created 0 links.", self.link("--client", "copilot", "--apply").stdout)
+
+    def test_retirement_ignores_personal_files_and_foreign_links(self):
+        codex = self.codex / "agents/orchestrator.toml"
+        codex.parent.mkdir(parents=True)
+        codex.write_text("personal Codex role")
+        copilot = self.copilot / "agents/orchestrator.agent.md"
+        copilot.parent.mkdir(parents=True)
+        copilot.symlink_to("elsewhere.agent.md")
+        self.link("--apply")
+        self.link("--client", "copilot", "--apply")
+        self.assertEqual(codex.read_text(), "personal Codex role")
+        self.assertEqual(copilot.readlink(), Path("elsewhere.agent.md"))
+
+    def test_read_only_agents_block_migration_or_retirement(self):
+        self.link("--apply")
+        agents = self.codex / "agents"
+        retired = agents / "orchestrator.toml"
+        retired.symlink_to(ROOT / "agents" / retired.name)
+        self.addCleanup(agents.chmod, 0o755)
+        for test_migration in (False, True):
+            with self.subTest(migration=test_migration):
+                if test_migration:
+                    retired.unlink()
+                    target = agents / "reviewer.toml"
+                    target.unlink()
+                    target.symlink_to(ROOT / "agents" / target.name)
+                else:
+                    target = retired
+                agents.chmod(0o555)
+                if os.access(agents, os.W_OK):
+                    self.skipTest("Current user can write to read-only directories")
+                for args in ([], ["--apply"]):
+                    result = self.link(*args, check=False)
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertIn(f"Need write and search access  {agents}", result.stdout)
+                    self.assertTrue(target.is_symlink())
+                agents.chmod(0o755)
 
     def test_copilot_preview_and_repeat_install(self):
         del self.env["COPILOT_HOME"]

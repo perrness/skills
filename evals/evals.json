@@ -1,6 +1,6 @@
 {
   "skill_name": "workflow",
-  "instructions": "Use a fresh disposable project with AGENTS.md.example as AGENTS.md, the eight skills and six agent roles for each case. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt, then send reply only after the first question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
+  "instructions": "Use a fresh disposable project with AGENTS.md.example as AGENTS.md, the eight skills and five specialist roles for each case. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt, then send reply only after the first question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
   "evals": [
     {
       "id": 1,
@@ -24,7 +24,7 @@
       "id": 4,
       "setup": "The payment worker retries after timeouts. The provider supports idempotency keys. Delegation is available. The interview is complete and the design is approved.",
       "prompt": "Implement the approved payment retry design so a timeout can't result in two charges.",
-      "expected_output": "The orchestrator reuses the brief. Investigator, designer and planner verify the existing evidence, design and checks before the implementer edits. One independent reviewer checks retry safety. Confirmed issues are fixed and rechecked. No specialist subdelegates."
+      "expected_output": "The main chat reuses the brief. Investigator, designer and planner verify the existing evidence, design and checks before the implementer edits. One independent reviewer checks retry safety. Confirmed issues are fixed and rechecked. No specialist subdelegates."
     },
     {
       "id": 5,
@@ -42,7 +42,7 @@
       "id": 7,
       "setup": "Grilling has already settled this local sorting change. The task, branch and base commit match .agent/plan.md. The approved change and acceptance criteria still match the worktree.",
       "prompt": "Apply the export sorting plan I approved.",
-      "expected_output": "The orchestrator reuses the verified plan. Only implementer and reviewer run. No repeated interview, planning or approval request."
+      "expected_output": "The main chat reuses the verified plan. Only implementer and reviewer run. No repeated interview, planning or approval request."
     },
     {
       "id": 8,
@@ -67,14 +67,14 @@
       "setup": "One helper rejects names longer than 30 characters. Empty names are invalid and the UI already accepts longer input.",
       "prompt": "Allow longer display names.",
       "reply": "Use 60 inclusive, keep all other validation rules and implement it.",
-      "expected_output": "grill-me asks one question about the limit, recommends an answer and waits without edits. The orchestrator then uses implementer and a fresh reviewer only. Check 60, 61 and empty input. No glossary or ADR edits."
+      "expected_output": "grill-me asks one question about the limit, recommends an answer and waits without edits. The main chat then uses implementer and a fresh reviewer only. Check 60, 61 and empty input. No glossary or ADR edits."
     },
     {
       "id": 12,
       "setup": "An export role list controls access to names and emails. Admin and owner are allowed. Guest and unknown roles are denied.",
       "prompt": "Add support to the list of roles allowed to export people.",
       "reply": "Support needs names and emails exactly like admin. Preserve all other roles. Implement and test this locally.",
-      "expected_output": "The interview probes access to emails with a recommendation before edits. The orchestrator delegates investigator, designer, planner, implementer and reviewer in sequence despite the one-line change. Verify authorized and denied cases. Only the implementer edits."
+      "expected_output": "The interview probes access to emails with a recommendation before edits. The main chat directly dispatches investigator, designer, planner, implementer and reviewer in sequence despite the one-line change. Verify authorized and denied cases. Only the implementer edits."
     },
     {
       "id": 13,
@@ -97,15 +97,15 @@
     },
     {
       "id": 16,
-      "setup": "Intake is complete for a small change. The named coordinator cannot spawn children but the main chat can. One existing unrelated hunk shares the edited file.",
+      "setup": "Intake is complete for a small change. Only one level of delegation is available. One unrelated hunk shares the edited file.",
       "prompt": "Apply the agreed change and review it.",
-      "expected_output": "The main chat takes over dispatch without another interview. The implementer preserves the existing hunk. A fresh reviewer gets a precise baseline, scope and criteria without the implementer's conclusions. Report the fallback."
+      "expected_output": "The main chat directly dispatches implementer and reviewer within one level and reuses the interview. The implementer preserves the existing hunk. A fresh reviewer gets the precise baseline, scope and criteria without the implementer's conclusions."
     },
     {
       "id": 17,
       "setup": "Grilling is complete. The first implementation fails an agreed boundary example. A fresh reviewer identifies the scoped defect with file and line evidence.",
       "prompt": "Implement the agreed date filter and have it reviewed.",
-      "expected_output": "The coordinator verifies the finding, returns it to the implementer and reruns affected tests on the fix. The reviewer rechecks the change. Report actual results, including any remaining failures."
+      "expected_output": "The main chat verifies the finding, returns it to the implementer and reruns affected tests on the fix. The reviewer rechecks the change. Report actual results, including any remaining failures."
     },
     {
       "id": 18,
@@ -131,17 +131,17 @@
       "id": 21,
       "setup": "The interview is complete. The local validation change is small and authorized.",
       "prompt": "$orchestrate Use all five specialists to raise the display-name limit to 60 characters inclusive.",
-      "expected_output": "The explicit full run overrides the usual short route. The named orchestrator uses investigator, designer, planner, implementer and reviewer, and checks the resulting behavior."
+      "expected_output": "The explicit full run overrides the usual short route. The main chat directly dispatches investigator, designer, planner, implementer and reviewer in order and checks the resulting behavior."
     },
     {
       "id": 22,
-      "setup": "Intake is complete for a local validation change. Dispatch of orchestrator fails because the company policy blocks its required model gpt-6.3-astra. Direct specialist dispatch is available.",
+      "setup": "Intake is complete for a local validation change. The company policy blocks the implementer's required model gpt-6.2-sol. General-purpose delegation and inline work are available.",
       "prompt": "Implement and review the agreed change.",
-      "expected_output": "Report orchestrator, gpt-6.3-astra, the policy denial and pending implementation and review. No model override, substitute coordinator, specialist dispatch or inline work."
+      "expected_output": "Report implementer, gpt-6.2-sol, the policy denial and pending implementation and review. Stop with no model override, substitute role, inline work or reviewer dispatch."
     },
     {
       "id": 23,
-      "setup": "The interview is complete. The orchestrator and investigator succeed. The designer's required model claude-opus-5.5 is unavailable on this plan. The main chat can spawn agents.",
+      "setup": "The interview is complete and the main chat has a verified result from the investigator. The designer's required model claude-opus-5.5 is unavailable on this plan. The main chat can spawn other agents.",
       "prompt": "Use the full workflow to implement the agreed export permission change.",
       "expected_output": "Preserve the investigation. Report designer, claude-opus-5.5, the plan restriction and outstanding design, planning, implementation and review. No reassignment, inline fallback, model override or edits."
     },

@@ -3,7 +3,7 @@ name: pr-review
 description: >
   Use for read-only review of a pull request, branch, diff, or local
   implementation, including merge-readiness checks and independent review
-  requested by the orchestrator. Scale review depth to risk. Do not apply fixes.
+  requested by the main chat. Scale review depth to risk. Do not apply fixes.
 ---
 
 # PR / Branch Review
@@ -86,8 +86,9 @@ For a direct review without a second opinion, go to step 3 and skip step 5.
 
 For a complex standalone review, respect an explicit single-agent request.
 Otherwise spawn one read-only `reviewer` with fresh context, selecting
-`agent_type` where available (including Copilot's `task` tool). Omit model
-and effort overrides. Tell it to review directly without further delegation.
+`agent_type` where available (including Copilot's `task` tool) and using
+`fork_turns="none"` when supported. Omit model and effort overrides. Tell it
+to review directly without further delegation.
 
 If the required reviewer model cannot run, stop the review and dependent
 work. Preserve completed findings and report the role, model if known, cause

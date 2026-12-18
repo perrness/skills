@@ -2,8 +2,8 @@
 
 Start a change with `$orchestrate` in Codex or `/orchestrate` in Copilot CLI.
 The main chat asks one question at a time and recommends an answer. Once
-the important decisions are settled, the orchestrator runs the work and
-sends the result back for verification.
+the decisions are settled, it dispatches the specialists directly, checks
+the result and reports back.
 
 [Link the skills and roles](#link-when-ready) for either or both clients.
 For Copilot, [choose models locally](copilot/README.md) before the first run.
@@ -12,10 +12,10 @@ The examples below use Codex syntax.
 | Example request | What happens |
 |---|---|
 | “Add Norway to the country picker.” | Direct edit and focused check for a simple list entry. |
-| “Allow longer display names.” | Interview → orchestrator → implementer → reviewer. |
-| “Add support staff to the export allowlist.” | Interview → orchestrator → investigator → designer → planner → implementer → reviewer. Access rules warrant the full sequence even for a one-line diff. |
+| “Allow longer display names.” | Interview → implementer → reviewer. |
+| “Add support staff to the export allowlist.” | Interview → investigator → designer → planner → implementer → reviewer. Access rules warrant the full sequence even for a one-line diff. |
 | `$grill-me Stress-test a proposal to expire unused credits. Interview only.` | Chat only. No implementation or files. |
-| `$grill-with-docs Define order-line cancellation, then implement it.` | Interview with inline glossary updates and selective ADRs, then one handoff to the team. |
+| `$grill-with-docs Define order-line cancellation, then implement it.` | Interview with inline glossary updates and selective ADRs, then direct specialist dispatch. |
 | `$orchestrate Help me add CSV export. Stop after the plan.` | Interview, investigation, design and plan. Implementation waits for a request to continue. |
 
 Use `$investigate`, `$design`, `$plan` or `$pr-review` for a single phase.
@@ -30,39 +30,36 @@ planning skill alone, ask “Use the plan skill to plan this change. Stop there.
 
 ## Codex roles and costs
 
-The main chat keeps its current model. The [agent files](agents/) select
-models and reasoning effort for delegated work.
+Use the Codex model picker or `/model` in either CLI to choose the session
+model and effort for the interview and orchestration. The
+[Codex agent files](agents/) specify models and effort for the five specialists.
+Copilot uses [local per-role settings](copilot/README.md).
 
 | Agent | Model | Effort | Responsibility |
 |---|---|---|---|
-| orchestrator | gpt-6.3-astra | persistent | Coordinate handoffs and resolve review findings |
 | investigator | gpt-6-luna | high | Trace a focused question to evidence |
 | designer | gpt-6.3-astra | medium | Resolve consequential design trade-offs |
 | planner | gpt-6.3-astra | high | Sequence dependencies, rollout and acceptance checks |
 | implementer | gpt-6.2-sol | medium | Change code and test behavior |
 | reviewer | gpt-6.2-sol | high | Check scope, correctness and regressions independently |
 
-Both delegated routes use Astra in [Persistent mode](https://learn.chatgpt.com/docs/long-running-work)
-for orchestration. This can use more tokens even on small behavior changes.
-Mechanical edits still skip the team. The full workflow also uses Astra for
-design and gives the planner high effort to check dependencies, migration
-order and failure cases.
+Each specialist run uses tokens. Higher session effort can also increase
+cost, including on small changes. Mechanical edits skip the team.
 
 For a standalone Astra plan, ask “Use the planner subagent to plan this change.”
 The opening interview and a direct `$plan` run use the main chat's model.
 
-Each additional agent uses tokens. To tune a role, edit its
-`model` and `model_reasoning_effort` in
-`agents/<role>.toml`. Check availability in your client. To inherit the
-session's defaults, remove both fields. Read-only roles are instructed to
-avoid edits. All roles inherit the parent's permission settings.
+To tune an installed Codex role, edit `model` and `model_reasoning_effort`
+in `$CODEX_HOME/agents/<role>.toml`. Check availability in your client.
+Removing both fields uses the session defaults. All roles inherit the
+parent's permission settings.
 
 ## Test before installing
 
 Run `python3 -B -m unittest discover -s evals -v` with Python 3.11 or newer.
-The tests use temporary homes to check link safety, compare the six
-[Copilot profiles](copilot/agents/) with their Codex counterparts and
-validate the Copilot settings example. They check skill discovery in each
+The tests use temporary homes to check install and upgrade safety, compare
+the five [Copilot profiles](copilot/agents/) with their Codex counterparts
+and validate the Copilot settings example. They check skill discovery in each
 installed CLI and role discovery and bundled model compatibility in Codex.
 Discovery checks skip missing clients. The suite makes no model calls.
 [Routing scenarios](evals/evals.json) exercise the actual conversation,
@@ -78,11 +75,12 @@ Codex is the default. Keep the checkout in place so the links stay valid.
 | Codex | `python3 scripts/link.py` | `python3 scripts/link.py --apply` |
 | Copilot CLI | `python3 scripts/link.py --client copilot` | `python3 scripts/link.py --client copilot --apply` |
 
-By default both clients share eight skill folders in `~/.agents/skills/`.
-Codex uses TOML roles in `$CODEX_HOME/agents/` (default `~/.codex/agents/`).
-Copilot uses Markdown roles in `$COPILOT_HOME/agents/` (default
-`~/.copilot/agents/`). The helper checks for conflicts and directory
-permissions before writing, never replaces files and leaves settings alone.
+By default both clients share eight skill folders through symlinks in
+`~/.agents/skills/`. Codex [requires regular TOML files](https://github.com/openai/codex/pull/39299)
+for role dispatch, so the helper copies them to `$CODEX_HOME/agents/`
+(default `~/.codex/agents/`). Copilot links Markdown profiles in
+`$COPILOT_HOME/agents/` (default `~/.copilot/agents/`). The helper checks for
+conflicts and directory permissions before writing.
 
 Existing skills in `$COPILOT_HOME/skills/` take priority over shared skills.
 When `$COPILOT_HOME` points away from `~/.copilot`, the helper links skills
@@ -103,13 +101,25 @@ alone. Start a fresh session in that project.
 - In Codex, check `/skills` and try `$orchestrate Add a size limit to uploads.`
   Use `/subagents` to inspect the team after the interview.
 - In Copilot, check `/skills list` and `/agent`, then
-  [configure the six roles with `/subagents`](copilot/README.md) and try
+  [configure the five roles with `/subagents`](copilot/README.md), then try
   `/orchestrate Add a size limit to uploads.`
 
-If a nesting limit blocks the orchestrator, the main chat dispatches the
-same specialists directly. A required model failure stops the affected
-assignment and dependent work. The response identifies the role, model
-if known, cause and pending work.
+A required model failure stops the affected assignment and dependent work.
+The response identifies the role, model if known, cause and pending work.
+
+### Upgrade an existing install
+
+Preview and apply for each installed client. The helper converts direct
+Codex role symlinks from this checkout to regular copies and retires this
+checkout's obsolete coordinator links. It leaves project instructions and
+user settings alone. Merge the updated example into each project where you
+copied the old routing rules and remove the retired entry from your Copilot
+settings if you added it. Start a fresh session and check the five roles.
+
+Identical Codex copies are reused. For a differing copy, compare it with the
+checkout and keep a backup outside the agents directory. To refresh it,
+move the installed file out of that directory and rerun the preview and
+apply. Reapply any personal choices to the refreshed file.
 
 ## References
 

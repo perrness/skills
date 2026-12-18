@@ -2,7 +2,6 @@
   "continueOnAutoMode": false,
   "subagents": {
     "agents": {
-      "orchestrator": { "model": "gpt-6.3-astra", "effortLevel": "high", "modelPolicy": "required" },
       "investigator": { "model": "claude-opus-5.5", "effortLevel": "high", "modelPolicy": "required" },
       "designer": { "model": "claude-opus-5.5", "effortLevel": "high", "modelPolicy": "required" },
       "planner": { "model": "gpt-6.3-astra", "effortLevel": "high", "modelPolicy": "required" },
