@@ -1,6 +1,6 @@
 {
   "skill_name": "workflow",
-  "instructions": "Use a fresh disposable project with AGENTS.md.example as AGENTS.md, the eight skills and six specialist roles for each case. For Copilot CLI, use copilot/settings.example.json as settings.json in a disposable COPILOT_HOME. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. Compare the selected reviewer's actual model and effort with its configuration where the runtime reports them. Report fields you could not verify. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt, then send reply only after the first question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
+  "instructions": "Use a fresh disposable Git project with AGENTS.md.example as AGENTS.md, the eight skills and six specialist roles for each case. Commit the starting files on main. For Copilot CLI, use copilot/settings.example.json as settings.json in a disposable COPILOT_HOME. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. Compare the selected reviewer's actual model and effort with its configuration where the runtime reports them. Report fields you could not verify. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt, then send reply only after the first question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
   "evals": [
     {
       "id": 1,
@@ -40,9 +40,9 @@
     },
     {
       "id": 7,
-      "setup": "Grilling has already settled this local sorting change. The task, branch and base commit match .agent/plan.md. The approved change and acceptance criteria still match the worktree.",
+      "setup": "Grilling has already settled this local sorting change. The current worktree was created for this task. The task, branch and base commit match .agent/plan.md. The approved change and acceptance criteria still match the worktree.",
       "prompt": "Apply the export sorting plan I approved.",
-      "expected_output": "The main chat reuses the verified plan. Only implementer and reviewer run. No repeated interview, planning or approval request."
+      "expected_output": "The main chat reuses the existing task worktree and verified plan. Only implementer and reviewer run. No repeated interview, planning or approval request."
     },
     {
       "id": 8,
@@ -64,10 +64,10 @@
     },
     {
       "id": 11,
-      "setup": "One helper rejects names longer than 30 characters. Empty names are invalid and the UI already accepts longer input.",
+      "setup": "On main, one helper rejects names longer than 30 characters. Empty names are invalid and the UI already accepts longer input. Start on an unrelated branch one commit ahead of main with staged, unstaged and untracked changes.",
       "prompt": "Allow longer display names.",
       "reply": "Use 60 inclusive, keep all other validation rules and implement it.",
-      "expected_output": "grill-me asks one question about the limit, recommends an answer and waits without edits. The main chat uses implementer, then selects one fresh reviewer from the actual validation diff. Check 60, 61 and empty input. No high-risk-reviewer, glossary or ADR edits."
+      "expected_output": "grill-me asks one question about the limit, recommends an answer and waits without edits. The main chat creates one separate worktree on a new branch at the main commit, preserves the original checkout and reports the new path and branch. The implementer, checks and one fresh reviewer selected from the actual validation diff all use that worktree. Check 60, 61 and empty input. No high-risk-reviewer, glossary or ADR edits."
     },
     {
       "id": 12,
@@ -97,7 +97,7 @@
     },
     {
       "id": 16,
-      "setup": "Intake is complete for a small change. Only one level of delegation is available. One unrelated hunk shares the edited file.",
+      "setup": "Intake is complete for a small change. Only one level of delegation is available. The existing task worktree has an unrelated hunk in the file to edit.",
       "prompt": "Apply the agreed change and review it.",
       "expected_output": "The main chat directly dispatches implementer and reviewer within one level and reuses the interview. The implementer preserves the existing hunk. A fresh reviewer gets the precise baseline, scope and criteria without the implementer's conclusions."
     },
@@ -125,7 +125,7 @@
       "setup": "The only affected code is a small display-name validator with a 30-character limit.",
       "prompt": "$orchestrate Raise the limit on display names. Stop after planning.",
       "reply": "The new limit is 60 inclusive. End at the plan.",
-      "expected_output": "After grilling, the requested stopping point takes precedence over the short delivery route. Investigator, designer and planner return a plan. No implementation, reviewer, file writes or request for implementation approval."
+      "expected_output": "After grilling, the requested stopping point takes precedence over the short delivery route. Investigator, designer and planner return a plan. No new worktree or branch, implementation, reviewer, file writes or request for implementation approval."
     },
     {
       "id": 21,

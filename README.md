@@ -5,6 +5,10 @@ The main chat asks one question at a time and recommends an answer. Once
 the decisions are settled, it dispatches the specialists directly, checks
 the result and reports back.
 
+For each new change, `orchestrate` creates a separate Git worktree on a new
+branch from local `main`. All phases and follow-up fixes use that worktree.
+The main chat reports its path and branch. Read-only requests stay in place.
+
 [Link the skills and roles](#link-when-ready) for either or both clients.
 For Copilot, [choose models locally](copilot/README.md) before the first run.
 The examples below use Codex syntax.

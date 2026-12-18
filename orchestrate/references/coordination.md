@@ -28,9 +28,10 @@ the client and omit per-call overrides.
 | `implementer` | `implement` | Give a bounded change, relevant evidence, constraints, owned paths and expected checks. Return changed paths and actual test outcomes. |
 | One review role selected by `pr-review` step 2 | `pr-review` | Independently check the final change against the brief and repository standards. Return actionable findings and verification limits. |
 
-Include repo path, applicable instructions, constraints, stop point and the
-relevant acceptance criteria with each assignment. Tell specialists to work
-directly, return to the main chat and never delegate. Pass concise evidence
+Give every specialist the same absolute worktree path for all work and
+checks. Include applicable instructions, constraints, stop point and relevant
+acceptance criteria with each assignment. Tell specialists to work directly,
+return to the main chat and never delegate. Pass concise evidence
 between phases and check consequential claims against source. Reuse matching
 prior work by having the specialist verify it and fill gaps. If using
 `.agent/investigation.md` or `.agent/plan.md`, check task, branch, base commit,
