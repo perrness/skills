@@ -1,16 +1,18 @@
 ---
 name: plan
-description: Use when asked how to implement a change, to compare approaches, or to produce a plan without editing code. Also use as a design phase for substantial changes coordinated by implement. Start with implement when asked to execute a plan.
+description: Turn a request or agreed design into ordered implementation steps and acceptance checks. Use for plan-only requests or as the planning phase of a coordinated change.
 ---
 
 # Plan
 
 1. Reuse verified investigation context. Check the task, branch, base commit and status of `.agent/investigation.md` and any existing plan before relying on them. Verify material findings against the current worktree and requirements. Use `investigate` only for important gaps.
-2. Choose the simplest approach that meets the requirements and fits existing architecture and conventions. Consider alternatives only where trade-offs matter; explain why the chosen approach wins. Avoid speculative abstractions and unrelated refactoring.
-3. Turn the approach into ordered steps. Identify affected files, components, interfaces, and dependencies. Address error handling, edge cases, backward compatibility, migrations, rollout, and operational impact where relevant.
-4. Define observable acceptance criteria and map them to appropriate tests and other verification. Identify risks, unresolved decisions, and any approval needed before execution. Seek independent design evaluation when useful and validate it against the evidence. If delegated, work directly and return the plan without further delegation.
+2. Preserve settled design decisions. For a standalone plan with an important design choice, use `design` directly and include the recommendation. If delegated, return contradictions or missing decisions to the coordinator. Do not delegate.
+3. Order steps by dependency. Prefer a small end-to-end behavior that can be demonstrated on its own before adding the next. For each step, give the affected paths and interfaces, blockers, expected change, verification command or observation, and expected result. Identify overlapping files that need a single owner.
+4. Map each acceptance example to a step and check. Address failure handling, compatibility, staged migrations, rollout and rollback when relevant. Identify risks, unresolved decisions and any approval needed before execution. Avoid unrelated refactoring or inventing commands that the project lacks.
 
-For substantial work where writing is allowed, use `.agent/plan.md` at the repository root. Start with `task`, `branch`, `base_commit` (HEAD when planned) and `status` (draft, ready, or explicitly approved). Never infer approval from a file alone. If an existing plan belongs to another task or ownership is unclear, leave it untouched and report in chat. Use these headings:
+If delegated, return the plan to the coordinator in your reply. Make no edits.
+For standalone work, present the plan in chat unless a written handoff is requested.
+For that handoff use `.agent/plan.md` at the repository root unless directed elsewhere. Start with `task`, `branch`, `base_commit` (HEAD when planned) and `status` (draft, ready, or explicitly approved). Never infer approval from a file alone. If an existing plan belongs to another task or ownership is unclear, leave it untouched and report in chat. Use these headings:
 
 - Objective
 - Proposed approach
@@ -21,4 +23,4 @@ For substantial work where writing is allowed, use `.agent/plan.md` at the repos
 - Risks and open questions
 - Acceptance criteria
 
-For smaller tasks, keep the plan in context or report it briefly. Do not implement during this phase. For planning only, present the plan and stop. Otherwise return control to the implementation coordinator with any unresolved decisions or approval requirements.
+Do not implement during this phase. For planning only, present the plan and stop.

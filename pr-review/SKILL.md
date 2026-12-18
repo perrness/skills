@@ -3,18 +3,16 @@ name: pr-review
 description: >
   Use for read-only review of a pull request, branch, diff, or local
   implementation, including merge-readiness checks and independent review
-  requested by implement. Scale review depth to risk. Do not apply fixes.
+  requested by the orchestrator. Scale review depth to risk. Do not apply fixes.
 ---
 
 # PR / Branch Review
 
-Act as a pragmatic staff engineer reviewing a colleague's change. The goal is to
-catch what would hurt in production or slow the team down later — not to
-produce the longest list. One real data-loss bug matters more than twenty nits,
-so the report is ordered by importance and every finding has to earn its place.
+Prioritize concrete defects that would hurt in production or slow the team
+down later. Order findings by impact and likelihood.
 
-This skill is **read-only**: don't edit files, commit, push, approve, or post
-comments on GitHub. Report in chat; the user decides what to do with it.
+This skill is **read-only**. Do not edit files, commit, push, approve or post
+comments on GitHub. Report in chat or return findings to the coordinator.
 
 ## 1. Work out what to review
 
@@ -32,9 +30,9 @@ For "review my branch", check `gh pr view --json number,state`. Use "both"
 only when `state` is `OPEN`. Otherwise review the current branch locally.
 Only ask if the target is genuinely ambiguous (e.g. several candidate PRs).
 
-For an explicitly scoped local review, use that scope instead of widening it to
-an open PR or unrelated worktree changes. Use local source and tests; remote
-metadata, discussion, and CI are only relevant when a PR is in scope.
+For an explicitly scoped local review, stay within that scope. Use the supplied
+starting state to separate earlier edits, including hunks in shared files. Use
+local source and tests. Check remote metadata, discussion and CI only for PRs.
 
 Useful commands (adapt as needed):
 
@@ -50,7 +48,6 @@ gh api repos/{owner}/{repo}/pulls/<N>/comments --paginate   # inline review comm
 gh pr checks <N>
 
 # branch diff (three dots = changes since merge-base)
-git fetch origin --quiet
 git diff --stat origin/<base>...<branch>
 git diff origin/<base>...<branch>
 git log --oneline origin/<base>..<branch>
@@ -68,11 +65,10 @@ Read relevant untracked files separately; `git diff HEAD` omits them.
 If local and PR histories diverged, compare each side from their merge base
 and distinguish local changes from PR-only changes.
 
-To read full files at the PR head without disturbing the user's working tree,
-use `git show <sha>:<path>` or a temporary worktree
-(`git fetch origin pull/<N>/head && git worktree add --detach /tmp/review-<N> FETCH_HEAD`),
-and remove it when done (`git worktree remove /tmp/review-<N>`). Never
-`git checkout` / `git switch` the user's working copy.
+Read full files at the exact PR head with `git show <sha>:<path>` or fetch their
+contents through the GitHub API at that SHA. If local refs are stale or absent,
+verify the requested head remotely when in scope or disclose the limitation.
+Never switch the user's working copy.
 
 ## 2. Choose review depth
 
@@ -88,14 +84,14 @@ If delegated, you are the independent reviewer. Review directly, never
 delegate further, and return findings to the coordinator. Skip step 5.
 For a direct review without a second opinion, go to step 3 and skip step 5.
 
-When a second opinion is needed, launch one read-only reviewer in parallel
-if supported. Prefer `code-review`, otherwise a general-purpose subagent.
-Tell it to complete the review itself without further delegation.
+For a complex standalone review, spawn one read-only `reviewer` using the
+named role selector and fresh context when supported. If unavailable, use a
+fresh general-purpose subagent with this skill. Tell it to complete the review
+itself without further delegation. Respect an explicit single-agent request.
 
 Give it everything it needs, since it has none of your context:
 
-- Repo path to review in — the user's repo if the target is the current
-  branch/working tree, otherwise the temporary worktree from step 1.
+- Repo path and exact review target from step 1.
 - The Git diff, or the exact commands and paths to retrieve it, including
   relevant new files and which local changes are in scope.
 - Original requirements and acceptance criteria, including relevant PR or
@@ -111,9 +107,8 @@ Give it everything it needs, since it has none of your context:
   distinguish confirmed defects from potential risks, and state explicitly
   when it found no actionable issues and what it could not verify.
 
-Don't wait on it or poll — continue with steps 3–4. If the agent isn't
-available or fails, carry on alone and note "second-opinion reviewer
-unavailable" in the report's scope line.
+Continue with steps 3–4 while it works. Collect the result before reporting.
+If it fails or is unavailable, review directly and disclose that limitation.
 
 ## 3. Build context before judging
 
@@ -142,7 +137,11 @@ snapshots and pure renames. Say in the report what got only a light pass.
 
 ## 4. Review
 
-Apply the relevant lenses in priority order at the depth selected in step 2.
+First compare each acceptance example with the actual behavior and tests.
+Check for omissions and unintended extra behavior. Then assess the change
+against the repository's standards and risks at the depth selected in step 2.
+On a recheck, verify fixes against the original failure cases and inspect
+their interactions with the rest of the diff.
 
 1. **Correctness** — does it meet the requirements and acceptance criteria without regressions, including edge cases?
 2. **Production failure scenarios** — timeouts, partial failure, retries, bad input, load, missing config, deploy/rollback.
@@ -266,4 +265,3 @@ Guidelines for the report:
   uncommitted work with `(local, not in PR)`.
 - If there are no actionable issues, say so explicitly and describe any
   remaining verification limits. Never invent findings to fill the template.
-- Clean up any temporary worktree before finishing.

@@ -1,8 +1,23 @@
-# Optional workflow instructions
+# Engineering workflow
 
-Copy this snippet into an applicable `AGENTS.md` to opt in:
+Apply these routing rules in the main conversation. A delegated agent follows
+its assigned role directly. Only the designated coordinator dispatches specialists.
 
-- Route by intent: use `investigate` for explanations and diagnosis, `plan` for proposed approaches, and `pr-review` for review only. When asked to make a change, start with `implement`. It coordinates investigation and planning as needed, verifies the change, and requests one independent `pr-review` for complex or high-risk work.
-- Honor explicitly requested phases and approval boundaries. Stop after an investigation-only, plan-only, or review-only request. A skill never authorizes actions beyond the user's request; don't ask for redundant approval when implementation is already authorized and no significant decision remains.
-- Reuse verified context instead of repeating work. Check `task`, `branch`, `base_commit` and `status` before using `.agent/investigation.md` or `.agent/plan.md`. Preserve unrelated artifacts.
-- Only the coordinator delegates. Delegated agents complete their scope directly and return results. Verify their findings and report any limits on review or verification.
+- Honor the requested endpoint. Use `grill-me`, `investigate`, `design`, `plan`
+  or `pr-review` for that phase alone and stop. For a workflow with a stopping
+  point, run `orchestrate` only through that phase regardless of size. Use
+  `grill-with-docs` only when asked for it or for documented interview decisions.
+- Use `implement` directly for obvious mechanical edits such as correcting a
+  typo or adding an item to a display list. Run a focused check. No interview
+  or agents unless requested. Classify by impact. A one-line access rule
+  deserves the full workflow.
+- For every other change use `orchestrate`. Start with `grill-me` in chat
+  unless the user chose the docs variant, already completed intake for this
+  task or explicitly skipped it. Ask one question with a recommendation and
+  wait for the answer. Keep documentation opt-in.
+- After grilling, spawn the named `orchestrator` to delegate to `implementer`
+  then `reviewer` for small behavior changes. For larger, uncertain or risky
+  work, use `investigator`, `designer`, `planner`, `implementer` and `reviewer`
+  in order. If nested delegation is unavailable, coordinate in the main chat.
+- Respect the user's scope and approval boundaries. Protect existing edits,
+  verify the final diff and report checks, review outcomes and limitations.

@@ -1,14 +1,42 @@
 ---
 name: implement
-description: Start here when asked to make a change, fix a bug, or apply an approved plan. Coordinate investigation, planning, implementation, verification, and review as needed. Not for explanation, planning, or review alone.
+description: Make and verify an assigned change, fix a bug, or apply an approved plan. Handle mechanical edits directly and route new nontrivial requests through orchestrate.
 ---
 
 # Implement
 
-1. Read applicable repository instructions and inspect existing changes. For routine edits, proceed directly. Otherwise reuse verified context, calling `investigate` to resolve uncertainty and `plan` to settle significant design or rollout decisions. Before using `.agent/investigation.md` or `.agent/plan.md`, match the task, branch, base commit and status to the request and recheck assumptions against the current worktree. Honor approval boundaries without asking again for an unchanged, approved plan.
-2. Make the smallest coherent change that meets the requirements. Follow established architecture, naming, and coding patterns; preserve existing behavior unless a change is intentional. Handle relevant error and edge cases. Keep unrelated refactors, speculative abstractions, and unnecessary dependencies out of the diff. If new evidence changes the approach, adapt the plan and communicate significant deviations; pause for any newly required approval.
-3. Add or update focused tests for the intended behavior, regressions, and relevant failure paths. Run appropriate tests, builds, linting, and static analysis. Start with the narrowest checks that cover the change and broaden as risk or results warrant. Diagnose failures, fix those caused by the change, and rerun affected checks. Never weaken or remove valid tests to make checks pass.
-4. Inspect the diff, including new files, for omissions and unintended changes. Delegate only independent, non-overlapping work that benefits from isolation. If you are a delegated worker, return results and outstanding review needs to the coordinator without delegating further.
-5. For complex or high-risk work, the coordinator requests one independent, read-only review via `pr-review` or, if unavailable, a fresh reviewer. Supply requirements, acceptance criteria, repository instructions, exact diff scope, source and tests, not your conclusions. If independent review is unavailable, self-review and disclose the limitation. Verify findings, resolve actionable issues within scope, and rerun affected checks on the final diff.
+## Choose the entry point
+
+- **Assigned implementation or inline execution of a coordinated step** — work
+  directly. The coordinator owns the interview, other phases and independent
+  review. Never delegate, restart intake or ask the user to repeat decisions.
+- **New request in the main chat** — handle an unambiguous mechanical edit
+  directly, such as a typo or adding a supplied display-list item. Run a focused
+  check. For behavior changes, uncertain impact or an explicit workflow request,
+  use `orchestrate` before editing. Keep a previously settled brief.
+- For a request limited to analysis, design, planning or review, use that phase
+  and stop without implementing.
+
+## Make and verify the change
+
+1. Check applicable instructions, the assigned scope and existing edits. Protect
+   other people's work. Verify any saved investigation or plan against the task,
+   branch, base commit, status and current worktree before relying on it.
+2. For behavior changes, exercise one observable example at a time through the
+   public interface. When practical, see the regression test fail for the
+   intended reason, implement the smallest fix, then see it pass. For a
+   mechanical edit, a targeted comparison or existing check may suffice.
+3. Follow local architecture and naming. Keep unrelated refactors and new
+   dependencies out of scope. If evidence invalidates the agreed approach or
+   requires files outside your assignment, return the conflict to the coordinator
+   before widening the change. In a direct edit, switch to `orchestrate` if the
+   change turns out to be consequential.
+4. Cover relevant failure paths and regressions. Run focused tests first, then
+   broader tests, builds, linting and static analysis as warranted. Diagnose
+   failures, fix those caused by the change and rerun affected checks after
+   the last edit. Never weaken a valid test to make a check pass.
+5. Inspect the full scoped diff including new files. Compare it with the brief
+   and check for accidental edits. Return the result to the coordinator when
+   assigned. The coordinator dispatches the independent `reviewer`.
 
 Report what changed, key implementation decisions, checks actually run and their results, significant plan deviations, and remaining risks or limitations. Distinguish failures and skipped checks from successful runs. Do not commit, push, or create pull requests unless requested.
