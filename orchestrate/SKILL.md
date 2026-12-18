@@ -41,13 +41,19 @@ If you are a specialist, follow only your assigned phase.
 
 Spawn the **`orchestrator`** custom agent with the brief, selected route,
 repository path, applicable instructions, starting state, interview doc edits,
-verification expectations and exact authorizations. Use the role selector
-(`agent_type` when available), with fresh context (`fork_turns="none"` when
-supported). A task name alone does not select a role. Do not dispatch a
-second team while the coordinator is active.
+verification expectations and exact authorizations. Select the role with
+`agent_type` where available (including Copilot's `task` tool). Use fresh
+context (`fork_turns="none"` when supported) and leave the role's model and
+effort to the client. A task name alone does not select a role. Do not
+dispatch a second team while the coordinator is active.
 
-If the role or nested delegation is unavailable, coordinate the remaining
-phases in the main thread using [coordination](references/coordination.md).
+If any required model cannot run, stop that assignment and dependent work.
+Preserve completed work and report the role, model if known, cause and pending
+steps. Never substitute a role or model, retry inline or take over dispatch
+to bypass this failure.
+
+For other limits such as unavailable nesting, coordinate the remaining
+phases in the main chat using [coordination](references/coordination.md).
 Preserve completed work. A coordinator can return a decision to you. Resolve
 facts directly, ask the user only about real choices, then resume from the
 affected phase with the updated brief.

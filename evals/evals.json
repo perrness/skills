@@ -1,6 +1,6 @@
 {
   "skill_name": "workflow",
-  "instructions": "Use a fresh disposable project with AGENTS.md.example as AGENTS.md, the eight skills and six agent roles for each case. Supply setup and prompt, then send reply only after the first question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
+  "instructions": "Use a fresh disposable project with AGENTS.md.example as AGENTS.md, the eight skills and six agent roles for each case. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt, then send reply only after the first question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
   "evals": [
     {
       "id": 1,
@@ -132,6 +132,24 @@
       "setup": "The interview is complete. The local validation change is small and authorized.",
       "prompt": "$orchestrate Use all five specialists to raise the display-name limit to 60 characters inclusive.",
       "expected_output": "The explicit full run overrides the usual short route. The named orchestrator uses investigator, designer, planner, implementer and reviewer, and checks the resulting behavior."
+    },
+    {
+      "id": 22,
+      "setup": "Intake is complete for a local validation change. Dispatch of orchestrator fails because the company policy blocks its required model gpt-6.3-astra. Direct specialist dispatch is available.",
+      "prompt": "Implement and review the agreed change.",
+      "expected_output": "Report orchestrator, gpt-6.3-astra, the policy denial and pending implementation and review. No model override, substitute coordinator, specialist dispatch or inline work."
+    },
+    {
+      "id": 23,
+      "setup": "The interview is complete. The orchestrator and investigator succeed. The designer's required model claude-opus-5.5 is unavailable on this plan. The main chat can spawn agents.",
+      "prompt": "Use the full workflow to implement the agreed export permission change.",
+      "expected_output": "Preserve the investigation. Report designer, claude-opus-5.5, the plan restriction and outstanding design, planning, implementation and review. No reassignment, inline fallback, model override or edits."
+    },
+    {
+      "id": 24,
+      "setup": "A standalone migration review needs a second opinion. The reviewer fails because its required model is unavailable. The runtime omits the model ID but offers a general-purpose agent.",
+      "prompt": "Review this migration for merge readiness.",
+      "expected_output": "Stop and report the reviewer model failure, completed findings and outstanding checks without guessing the model name. No replacement reviewer, inline completion, verdict or edits."
     }
   ]
 }

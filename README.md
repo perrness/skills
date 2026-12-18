@@ -1,8 +1,13 @@
-# Codex engineering workflow
+# Engineering workflow for Codex and GitHub Copilot CLI
 
-Start a change with `$orchestrate`. The main chat asks one question at a
-time and recommends an answer. Once the important decisions are settled,
-the orchestrator runs the work and sends the result back for verification.
+Start a change with `$orchestrate` in Codex or `/orchestrate` in Copilot CLI.
+The main chat asks one question at a time and recommends an answer. Once
+the important decisions are settled, the orchestrator runs the work and
+sends the result back for verification.
+
+[Link the skills and roles](#link-when-ready) for either or both clients.
+For Copilot, [choose models locally](copilot/README.md) before the first run.
+The examples below use Codex syntax.
 
 | Example request | What happens |
 |---|---|
@@ -19,7 +24,11 @@ questions” to bypass the interview or “use the full workflow” to exercise
 all five specialists. Only a request for documentation or `$grill-with-docs`
 enables glossary and architecture decision record (ADR) updates.
 
-## Roles and costs
+Copilot uses slash commands such as `/investigate` and `/pr-review`. Its
+`/plan` command starts the built-in plan mode. To run this workflow's
+planning skill alone, ask “Use the plan skill to plan this change. Stop there.”
+
+## Codex roles and costs
 
 The main chat keeps its current model. The [agent files](agents/) select
 models and reasoning effort for delegated work.
@@ -51,35 +60,56 @@ avoid edits. All roles inherit the parent's permission settings.
 ## Test before installing
 
 Run `python3 -B -m unittest discover -s evals -v` with Python 3.11 or newer.
-The tests create temporary homes, exercise symlink safety and use the local
-Codex CLI's debug commands to check discovery and bundled model compatibility.
-They make no model calls. The discovery test skips if Codex is missing.
+The tests use temporary homes to check link safety, compare the six
+[Copilot profiles](copilot/agents/) with their Codex counterparts and
+validate the Copilot settings example. They check skill discovery in each
+installed CLI and role discovery and bundled model compatibility in Codex.
+Discovery checks skip missing clients. The suite makes no model calls.
 [Routing scenarios](evals/evals.json) exercise the actual conversation,
 handoffs and stopping rules separately.
 
 ## Link when ready
 
-From this checkout, run `python3 scripts/link.py` to preview. It checks both
-the current skill directory and older installs in `$CODEX_HOME/skills`.
-The helper stops on conflicts and never replaces an existing installation.
+From this checkout, preview each client you want, then apply a clear preview.
+Codex is the default. Keep the checkout in place so the links stay valid.
 
-If you already have `grill-with-docs`, add `--skip-skill grill-with-docs` to
-both the preview and apply commands to keep using your installed version.
+| Client | Preview | Apply |
+|---|---|---|
+| Codex | `python3 scripts/link.py` | `python3 scripts/link.py --apply` |
+| Copilot CLI | `python3 scripts/link.py --client copilot` | `python3 scripts/link.py --client copilot --apply` |
+
+By default both clients share eight skill folders in `~/.agents/skills/`.
+Codex uses TOML roles in `$CODEX_HOME/agents/` (default `~/.codex/agents/`).
+Copilot uses Markdown roles in `$COPILOT_HOME/agents/` (default
+`~/.copilot/agents/`). The helper checks for conflicts and directory
+permissions before writing, never replaces files and leaves settings alone.
+
+Existing skills in `$COPILOT_HOME/skills/` take priority over shared skills.
+When `$COPILOT_HOME` points away from `~/.copilot`, the helper links skills
+in `$COPILOT_HOME/skills/` because Copilot can skip the shared directory.
+If a skill is installed only in the older `$CODEX_HOME/skills/` directory,
+Copilot gets a link in its own skills directory to avoid a duplicate in Codex.
+
+If the selected client already sees your own `grill-with-docs`, add
+`--skip-skill grill-with-docs` to both commands to keep using that version.
 Its interview and documentation rules will apply. To use this checkout's
 version instead, compare the two and move the old copy outside the scanned
 skill directories before linking.
 
-When the preview is clear, `python3 scripts/link.py --apply` links the skill
-folders into `~/.agents/skills/` and individual role files into
-`$CODEX_HOME/agents/` (normally `~/.codex/agents/`). Keep this checkout in
-place. No global config changes are needed for the default Codex settings.
-
 For automatic routing, merge [AGENTS.md.example](AGENTS.md.example) into
 the relevant project's `AGENTS.md`. The helper leaves project instructions
-alone. Start a fresh session, check `/skills`, and try
-`$orchestrate Add a size limit to uploads.` Use `/subagents` in the CLI to
-inspect the team after the interview. If nested dispatch is unavailable,
-the main chat coordinates the remaining specialists directly.
+alone. Start a fresh session in that project.
+
+- In Codex, check `/skills` and try `$orchestrate Add a size limit to uploads.`
+  Use `/subagents` to inspect the team after the interview.
+- In Copilot, check `/skills list` and `/agent`, then
+  [configure the six roles with `/subagents`](copilot/README.md) and try
+  `/orchestrate Add a size limit to uploads.`
+
+If a nesting limit blocks the orchestrator, the main chat dispatches the
+same specialists directly. A required model failure stops the affected
+assignment and dependent work. The response identifies the role, model
+if known, cause and pending work.
 
 ## References
 

@@ -15,9 +15,9 @@ the plan without edits. Follow that limit even for a small change.
 For authorized delivery, follow the route in the brief. An explicit full
 run overrides the size shortcut. Otherwise use **implementer → reviewer**
 for a small local change and the full sequence for larger or risky changes. Use the named
-custom roles below, selecting `agent_type` where available. Use fresh context
-for each role, especially review. Keep the model and effort configured for
-that role.
+custom roles below, selecting `agent_type` where available (including Copilot's
+`task` tool). Use fresh context for each role, especially review. Leave model
+and effort selection to the client. Omit per-call overrides.
 
 | Role | Skill | Input and result |
 |---|---|---|
@@ -61,10 +61,16 @@ paths, checks, results, review outcome, unresolved risks and any fallback used.
 
 ## If delegation is limited
 
-- If a named specialist or its model is unavailable, use an available fresh
-  agent with the same skill, boundaries and deliverable. Disclose the fallback.
-- If a delegated coordinator cannot spawn specialists, return completed work,
-  pending assignments and current state to the parent for direct dispatch.
+- A required model failure takes precedence over every fallback below. Stop
+  the affected assignment and dependent work. Preserve completed work and
+  report the role, model if known, cause and pending steps to the parent or
+  user. Never change roles or models, continue inline or ask the parent to
+  bypass the failure.
+- If nesting is blocked, return completed work, pending assignments and
+  current state to the parent for direct dispatch to the same named roles.
+- If a specialist is unavailable and no required model is at stake, use a
+  fresh agent with the same skill, boundaries and deliverable. Disclose the
+  fallback.
 - If the main chat cannot delegate, follow the same skills inline, review
   the result separately and disclose that independent review was unavailable.
   Honor any explicit requirement for an independent sign-off.

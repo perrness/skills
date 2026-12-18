@@ -84,10 +84,16 @@ If delegated, you are the independent reviewer. Review directly, never
 delegate further, and return findings to the coordinator. Skip step 5.
 For a direct review without a second opinion, go to step 3 and skip step 5.
 
-For a complex standalone review, spawn one read-only `reviewer` using the
-named role selector and fresh context when supported. If unavailable, use a
-fresh general-purpose subagent with this skill. Tell it to complete the review
-itself without further delegation. Respect an explicit single-agent request.
+For a complex standalone review, respect an explicit single-agent request.
+Otherwise spawn one read-only `reviewer` with fresh context, selecting
+`agent_type` where available (including Copilot's `task` tool). Omit model
+and effort overrides. Tell it to review directly without further delegation.
+
+If the required reviewer model cannot run, stop the review and dependent
+work. Preserve completed findings and report the role, model if known, cause
+and pending checks. Never switch roles or models or finish inline. This rule
+applies throughout the review. If the role is missing and no required model
+is at stake, use a fresh general-purpose subagent with this skill.
 
 Give it everything it needs, since it has none of your context:
 
@@ -108,7 +114,8 @@ Give it everything it needs, since it has none of your context:
   when it found no actionable issues and what it could not verify.
 
 Continue with steps 3–4 while it works. Collect the result before reporting.
-If it fails or is unavailable, review directly and disclose that limitation.
+For other failures or unavailable delegation, review directly and disclose
+the limitation.
 
 ## 3. Build context before judging
 

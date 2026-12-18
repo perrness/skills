@@ -18,6 +18,10 @@ its assigned role directly. Only the designated coordinator dispatches specialis
 - After grilling, spawn the named `orchestrator` to delegate to `implementer`
   then `reviewer` for small behavior changes. For larger, uncertain or risky
   work, use `investigator`, `designer`, `planner`, `implementer` and `reviewer`
-  in order. If nested delegation is unavailable, coordinate in the main chat.
+  in order. Leave model and effort selection to the client. If nesting is
+  blocked, dispatch the same specialists from the main chat.
+- If a required model cannot run, stop the affected assignment and dependent
+  work. Preserve completed work and report the role, model if known, cause
+  and pending steps. Never substitute another role or model or proceed inline.
 - Respect the user's scope and approval boundaries. Protect existing edits,
   verify the final diff and report checks, review outcomes and limitations.
