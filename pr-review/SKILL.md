@@ -70,25 +70,44 @@ contents through the GitHub API at that SHA. If local refs are stale or absent,
 verify the requested head remotely when in scope or disclose the limitation.
 Never switch the user's working copy.
 
-## 2. Choose review depth
+## 2. Choose review depth and reviewer
 
-Choose by impact and uncertainty, not line count. Escalate if new risks emerge.
+Use impact and uncertainty to choose depth in every review.
 
-| Risk | Approach |
+| Risk | Checklist |
 |---|---|
-| Simple, isolated change | Review directly. Check affected behavior and tests; skip the checklist and second opinion. |
-| Moderate, interacting components | Review directly. Read only relevant sections of the [checklist](references/review-checklist.md). |
-| Complex or high-risk, e.g. payments, migrations, breaking contracts | Read the full [checklist](references/review-checklist.md) and seek one independent review. |
+| Simple, isolated change | Check affected behavior and tests and skip the checklist. |
+| Moderate, interacting components | Read the relevant sections of the [checklist](references/review-checklist.md). |
+| Complex or high-risk change | Read the full [checklist](references/review-checklist.md). |
 
 If delegated, you are the independent reviewer. Review directly, never
 delegate further, and return findings to the coordinator. Skip step 5.
-For a direct review without a second opinion, go to step 3 and skip step 5.
 
-For a complex standalone review, respect an explicit single-agent request.
-Otherwise spawn one read-only `reviewer` with fresh context, selecting
-`agent_type` where available (including Copilot's `task` tool) and using
-`fork_turns="none"` when supported. Omit model and effort overrides. Tell it
-to review directly without further delegation.
+For a standalone review, review simple and moderate changes directly.
+Seek one independent review for complex or high-risk changes, unless the
+user explicitly requests a single agent. When reviewing alone, go to step 3
+and skip step 5. In the coordinated workflow, independent review is one phase
+with one reviewer, including on a full workflow run.
+
+When dispatching an independent review, the main chat inspects the complete
+in-scope diff, including relevant new files, and selects one role.
+
+- Use `high-risk-reviewer` for changes affecting concurrency, migrations,
+  authentication or authorization (including access lists), payments,
+  architecture, or similarly consequential breaking contracts.
+- Use `reviewer` for all other changes that need independent review, including
+  complex routine reviews and routine changes on a full workflow run.
+
+Dispatch the selected read-only role with fresh context. Select `agent_type`
+where available (including Copilot's `task` tool) and use `fork_turns="none"`
+when supported. Omit model and effort overrides. Request two passes in one
+review, first for acceptance criteria and scope, then for correctness,
+regressions and test quality. Tell the reviewer to work directly.
+
+After repairs, check the risk of the full revised diff using the same rule.
+If the risk classification is unchanged, reuse the reviewer to check the
+fixes and their interactions. If the classification changes, select the role
+again and dispatch it with fresh context to review the full revised diff.
 
 If the required reviewer model cannot run, stop the review and dependent
 work. Preserve completed findings and report the role, model if known, cause

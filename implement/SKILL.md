@@ -37,6 +37,7 @@ description: Make and verify an assigned change, fix a bug, or apply an approved
    the last edit. Never weaken a valid test to make a check pass.
 5. Inspect the full scoped diff including new files. Compare it with the brief
    and check for accidental edits. Return the result to the coordinator when
-   assigned. The coordinator dispatches the independent `reviewer`.
+   assigned. The coordinator selects and dispatches the independent review
+   role using `pr-review` step 2.
 
 Report what changed, key implementation decisions, checks actually run and their results, significant plan deviations, and remaining risks or limitations. Distinguish failures and skipped checks from successful runs. Do not commit, push, or create pull requests unless requested.

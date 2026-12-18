@@ -6,7 +6,8 @@
       "designer": { "model": "claude-opus-5.5", "effortLevel": "high", "modelPolicy": "required" },
       "planner": { "model": "gpt-6.3-astra", "effortLevel": "high", "modelPolicy": "required" },
       "implementer": { "model": "gpt-6.2-sol", "effortLevel": "high", "modelPolicy": "required" },
-      "reviewer": { "model": "claude-opus-5.5", "effortLevel": "high", "modelPolicy": "required" }
+      "reviewer": { "model": "gpt-6.2-sol", "effortLevel": "high", "modelPolicy": "required" },
+      "high-risk-reviewer": { "model": "gpt-6.3-astra", "effortLevel": "high", "modelPolicy": "required" }
     }
   }
 }

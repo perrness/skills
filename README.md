@@ -13,7 +13,7 @@ The examples below use Codex syntax.
 |---|---|
 | “Add Norway to the country picker.” | Direct edit and focused check for a simple list entry. |
 | “Allow longer display names.” | Interview → implementer → reviewer. |
-| “Add support staff to the export allowlist.” | Interview → investigator → designer → planner → implementer → reviewer. Access rules warrant the full sequence even for a one-line diff. |
+| “Add support staff to the export allowlist.” | Interview → investigator → designer → planner → implementer → high-risk-reviewer. Access rules warrant the full sequence even for a one-line diff. |
 | `$grill-me Stress-test a proposal to expire unused credits. Interview only.` | Chat only. No implementation or files. |
 | `$grill-with-docs Define order-line cancellation, then implement it.` | Interview with inline glossary updates and selective ADRs, then direct specialist dispatch. |
 | `$orchestrate Help me add CSV export. Stop after the plan.` | Interview, investigation, design and plan. Implementation waits for a request to continue. |
@@ -21,7 +21,7 @@ The examples below use Codex syntax.
 Use `$investigate`, `$design`, `$plan` or `$pr-review` for a single phase.
 `$implement` also routes nontrivial work through intake. Say “skip the
 questions” to bypass the interview or “use the full workflow” to exercise
-all five specialists. Only a request for documentation or `$grill-with-docs`
+all five phases. Only a request for documentation or `$grill-with-docs`
 enables glossary and architecture decision record (ADR) updates.
 
 Copilot uses slash commands such as `/investigate` and `/pr-review`. Its
@@ -32,7 +32,7 @@ planning skill alone, ask “Use the plan skill to plan this change. Stop there.
 
 Use the Codex model picker or `/model` in either CLI to choose the session
 model and effort for the interview and orchestration. The
-[Codex agent files](agents/) specify models and effort for the five specialists.
+[Codex agent files](agents/) specify models and effort for six roles.
 Copilot uses [local per-role settings](copilot/README.md).
 
 | Agent | Model | Effort | Responsibility |
@@ -41,7 +41,11 @@ Copilot uses [local per-role settings](copilot/README.md).
 | designer | gpt-6.3-astra | medium | Resolve consequential design trade-offs |
 | planner | gpt-6.3-astra | high | Sequence dependencies, rollout and acceptance checks |
 | implementer | gpt-6.2-sol | medium | Change code and test behavior |
-| reviewer | gpt-6.2-sol | high | Check scope, correctness and regressions independently |
+| reviewer | gpt-6.2-sol | high | Independently review routine changes, including complex ones |
+| high-risk-reviewer | gpt-6.3-astra | high | Independently review changes with high production risk |
+
+The main chat selects one role for the independent review phase based on
+the complete in-scope diff. See [review depth and role selection](pr-review/SKILL.md#2-choose-review-depth-and-reviewer).
 
 Each specialist run uses tokens. Higher session effort can also increase
 cost, including on small changes. Mechanical edits skip the team.
@@ -58,7 +62,7 @@ parent's permission settings.
 
 Run `python3 -B -m unittest discover -s evals -v` with Python 3.11 or newer.
 The tests use temporary homes to check install and upgrade safety, compare
-the five [Copilot profiles](copilot/agents/) with their Codex counterparts
+the six [Copilot profiles](copilot/agents/) with their Codex counterparts
 and validate the Copilot settings example. They check skill discovery in each
 installed CLI and role discovery and bundled model compatibility in Codex.
 Discovery checks skip missing clients. The suite makes no model calls.
@@ -101,7 +105,7 @@ alone. Start a fresh session in that project.
 - In Codex, check `/skills` and try `$orchestrate Add a size limit to uploads.`
   Use `/subagents` to inspect the team after the interview.
 - In Copilot, check `/skills list` and `/agent`, then
-  [configure the five roles with `/subagents`](copilot/README.md), then try
+  [configure the six roles with `/subagents`](copilot/README.md), then try
   `/orchestrate Add a size limit to uploads.`
 
 A required model failure stops the affected assignment and dependent work.
@@ -109,12 +113,12 @@ The response identifies the role, model if known, cause and pending work.
 
 ### Upgrade an existing install
 
-Preview and apply for each installed client. The helper converts direct
-Codex role symlinks from this checkout to regular copies and retires this
-checkout's obsolete coordinator links. It leaves project instructions and
-user settings alone. Merge the updated example into each project where you
-copied the old routing rules and remove the retired entry from your Copilot
-settings if you added it. Start a fresh session and check the five roles.
+Preview and apply for each installed client to install `high-risk-reviewer`.
+The helper also converts direct Codex role symlinks from this checkout to
+regular copies and retires this checkout's obsolete coordinator links. Merge
+the updated example into each project's `AGENTS.md` where you copied the old
+routing rules, and update [local Copilot settings](copilot/README.md#set-up-a-session)
+if you use that client. Start a fresh session and check the six roles.
 
 Identical Codex copies are reused. For a differing copy, compare it with the
 checkout and keep a backup outside the agents directory. To refresh it,

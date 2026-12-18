@@ -16,7 +16,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = {"orchestrate", "grill-me", "grill-with-docs", "investigate",
           "design", "plan", "implement", "pr-review"}
-ROLES = {"investigator", "designer", "planner", "implementer", "reviewer"}
+REVIEW_MODELS = {"reviewer": "gpt-6.2-sol", "high-risk-reviewer": "gpt-6.3-astra"}
+ROLES = {"investigator", "designer", "planner", "implementer", *REVIEW_MODELS}
 
 
 class WorkflowTest(unittest.TestCase):
@@ -75,6 +76,9 @@ class WorkflowTest(unittest.TestCase):
             with self.subTest(role=role):
                 config = tomllib.loads((ROOT / "agents" / f"{role}.toml").read_text())
                 self.assertEqual(config["name"], role)
+                if role in REVIEW_MODELS:
+                    self.assertEqual(config["model"], REVIEW_MODELS[role])
+                    self.assertEqual(config["model_reasoning_effort"], "high")
                 expected = (f"---\nname: {role}\ndescription: {config['description']}\n"
                             "include-custom-instructions: true\n---\n\n"
                             + config["developer_instructions"])
@@ -90,6 +94,8 @@ class WorkflowTest(unittest.TestCase):
                 self.assertNotIn(settings["model"], ("", "auto", "inherit"))
                 self.assertEqual(settings["modelPolicy"], "required")
                 self.assertEqual(settings["effortLevel"], "high")
+                if role in REVIEW_MODELS:
+                    self.assertEqual(settings["model"], REVIEW_MODELS[role])
 
     def test_codex_migrates_only_direct_checkout_links(self):
         agents = self.codex / "agents"

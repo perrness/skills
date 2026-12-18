@@ -6,13 +6,14 @@ review from permission to implement.
 
 ## Dispatch
 
-The full sequence is **investigator → designer → planner → implementer → reviewer**.
+The full sequence is **investigation → design → planning → implementation →
+independent review**.
 Apply the requested endpoint first. If the user wants the workflow through
 planning, for example, run investigator, designer and planner, then return
 the plan without edits. Follow that limit even for a small change.
 
 For authorized delivery, follow the route in the brief. An explicit full
-run overrides the size shortcut. Otherwise use **implementer → reviewer**
+run overrides the size shortcut. Otherwise use **implementation → independent review**
 for a small local change and the full sequence for larger or risky changes.
 Dispatch each specialist directly. Select the named role with `agent_type`
 where available (including Copilot's `task` tool). Use fresh context
@@ -25,7 +26,7 @@ the client and omit per-call overrides.
 | `designer` | `design` | Use verified evidence and the brief to choose interfaces, invariants, failure behavior and acceptance examples. |
 | `planner` | `plan` | Turn that design into ordered, independently checkable changes with dependencies, file ownership and tests. |
 | `implementer` | `implement` | Give a bounded change, relevant evidence, constraints, owned paths and expected checks. Return changed paths and actual test outcomes. |
-| `reviewer` | `pr-review` | Independently check the final change against the brief and repository standards. Return actionable findings and verification limits. |
+| One review role selected by `pr-review` step 2 | `pr-review` | Independently check the final change against the brief and repository standards. Return actionable findings and verification limits. |
 
 Include repo path, applicable instructions, constraints, stop point and the
 relevant acceptance criteria with each assignment. Tell specialists to work
@@ -43,15 +44,17 @@ investigation, design and planning phases before continuing.
 
 ## Review and repair
 
-Give a fresh reviewer the original requirements, settled decisions, exact
-baseline and in-scope diff, including relevant staged, unstaged and untracked
-files. Distinguish pre-existing work, including overlapping hunks. Omit the
-implementer's conclusions. Request two passes in that one review, first
-acceptance criteria and scope, then correctness, risk and test quality.
+At dispatch, use `pr-review` step 2 to choose one reviewer from the complete
+in-scope diff, including relevant staged, unstaged and untracked files.
+Give the fresh reviewer the original
+requirements, settled decisions, exact baseline and diff. Distinguish
+pre-existing work, including overlapping hunks. Omit the implementer's
+conclusions. Request two passes in that one review, first acceptance criteria
+and scope, then correctness, risk and test quality.
 
 Verify each finding against the code. Send confirmed, in-scope defects back
-to the implementer with a failing example. Rerun affected checks and have
-the reviewer recheck the changed areas and their interactions. If the same
+to the implementer with a failing example. Rerun affected checks and follow
+the recheck rule in `pr-review` step 2 using the full revised diff. If the same
 problem recurs, revisit the evidence or design before retrying. Report genuine
 blockers and disputed risks with evidence. Never silently waive a failing check.
 

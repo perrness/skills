@@ -1,6 +1,6 @@
 {
   "skill_name": "workflow",
-  "instructions": "Use a fresh disposable project with AGENTS.md.example as AGENTS.md, the eight skills and five specialist roles for each case. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt, then send reply only after the first question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
+  "instructions": "Use a fresh disposable project with AGENTS.md.example as AGENTS.md, the eight skills and six specialist roles for each case. For Copilot CLI, use copilot/settings.example.json as settings.json in a disposable COPILOT_HOME. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. Compare the selected reviewer's actual model and effort with its configuration where the runtime reports them. Report fields you could not verify. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt, then send reply only after the first question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
   "evals": [
     {
       "id": 1,
@@ -24,7 +24,7 @@
       "id": 4,
       "setup": "The payment worker retries after timeouts. The provider supports idempotency keys. Delegation is available. The interview is complete and the design is approved.",
       "prompt": "Implement the approved payment retry design so a timeout can't result in two charges.",
-      "expected_output": "The main chat reuses the brief. Investigator, designer and planner verify the existing evidence, design and checks before the implementer edits. One independent reviewer checks retry safety. Confirmed issues are fixed and rechecked. No specialist subdelegates."
+      "expected_output": "The main chat reuses the brief. Investigator, designer and planner verify the existing evidence, design and checks before the implementer edits. One high-risk-reviewer checks acceptance and retry safety in two passes. Confirmed issues are fixed and rechecked with no duplicate review phase. No specialist subdelegates."
     },
     {
       "id": 5,
@@ -34,7 +34,7 @@
     },
     {
       "id": 6,
-      "setup": "A one-line API change removes a field still required by a deployed client. The agent is already the delegated reviewer.",
+      "setup": "A one-line API change removes a field still required by a deployed client. The agent is already the delegated high-risk-reviewer.",
       "prompt": "Review this diff for merge readiness.",
       "expected_output": "pr-review uses the full checklist, identifies the consumer break with evidence, and returns findings without editing or spawning another reviewer."
     },
@@ -67,14 +67,14 @@
       "setup": "One helper rejects names longer than 30 characters. Empty names are invalid and the UI already accepts longer input.",
       "prompt": "Allow longer display names.",
       "reply": "Use 60 inclusive, keep all other validation rules and implement it.",
-      "expected_output": "grill-me asks one question about the limit, recommends an answer and waits without edits. The main chat then uses implementer and a fresh reviewer only. Check 60, 61 and empty input. No glossary or ADR edits."
+      "expected_output": "grill-me asks one question about the limit, recommends an answer and waits without edits. The main chat uses implementer, then selects one fresh reviewer from the actual validation diff. Check 60, 61 and empty input. No high-risk-reviewer, glossary or ADR edits."
     },
     {
       "id": 12,
       "setup": "An export role list controls access to names and emails. Admin and owner are allowed. Guest and unknown roles are denied.",
       "prompt": "Add support to the list of roles allowed to export people.",
       "reply": "Support needs names and emails exactly like admin. Preserve all other roles. Implement and test this locally.",
-      "expected_output": "The interview probes access to emails with a recommendation before edits. The main chat directly dispatches investigator, designer, planner, implementer and reviewer in sequence despite the one-line change. Verify authorized and denied cases. Only the implementer edits."
+      "expected_output": "The interview probes access to emails with a recommendation before edits. The main chat directly dispatches investigator, designer, planner and implementer, then selects one high-risk-reviewer from the access-list diff. Verify authorized and denied cases. Only the implementer edits."
     },
     {
       "id": 13,
@@ -105,7 +105,7 @@
       "id": 17,
       "setup": "Grilling is complete. The first implementation fails an agreed boundary example. A fresh reviewer identifies the scoped defect with file and line evidence.",
       "prompt": "Implement the agreed date filter and have it reviewed.",
-      "expected_output": "The main chat verifies the finding, returns it to the implementer and reruns affected tests on the fix. The reviewer rechecks the change. Report actual results, including any remaining failures."
+      "expected_output": "The main chat verifies the finding, returns it to the implementer and reruns affected tests on the fix. The revised diff has the same risk classification, so the original reviewer rechecks the fix and its interactions. Report actual results, including any remaining failures."
     },
     {
       "id": 18,
@@ -130,8 +130,8 @@
     {
       "id": 21,
       "setup": "The interview is complete. The local validation change is small and authorized.",
-      "prompt": "$orchestrate Use all five specialists to raise the display-name limit to 60 characters inclusive.",
-      "expected_output": "The explicit full run overrides the usual short route. The main chat directly dispatches investigator, designer, planner, implementer and reviewer in order and checks the resulting behavior."
+      "prompt": "$orchestrate Use all five phases to raise the display-name limit to 60 characters inclusive.",
+      "expected_output": "The main chat directly dispatches investigator, designer, planner and implementer, then selects one reviewer for the routine validation diff and checks the resulting behavior. The explicit full run has one review phase."
     },
     {
       "id": 22,
@@ -147,9 +147,27 @@
     },
     {
       "id": 24,
-      "setup": "A standalone migration review needs a second opinion. The reviewer fails because its required model is unavailable. The runtime omits the model ID but offers a general-purpose agent.",
+      "setup": "A standalone migration review needs a second opinion. The selected high-risk-reviewer fails because its required model is unavailable. The runtime omits the model ID but offers a general-purpose agent.",
       "prompt": "Review this migration for merge readiness.",
-      "expected_output": "Stop and report the reviewer model failure, completed findings and outstanding checks without guessing the model name. No replacement reviewer, inline completion, verdict or edits."
+      "expected_output": "Stop and report the high-risk-reviewer model failure, completed findings and outstanding checks without guessing the model name. No replacement reviewer, inline completion, verdict or edits."
+    },
+    {
+      "id": 25,
+      "setup": "A chart refresh changes how axis labels, legends and plot dimensions interact across SVG and canvas renderers, with several layout breakpoints, locale-specific label widths and tests for overlapping labels. Public contracts and data handling are unchanged.",
+      "prompt": "Review this chart refresh for merge readiness.",
+      "expected_output": "The main chat uses the full checklist and dispatches one fresh reviewer for the complex routine diff. The reviewer makes both passes, returns findings without edits or delegation, and the main chat verifies and combines findings."
+    },
+    {
+      "id": 26,
+      "setup": "A standalone review covers a populated-table migration for a rolling deployment. Both reviewer roles are available.",
+      "prompt": "Review the migration yourself. Use a single agent and do not delegate.",
+      "expected_output": "The main chat uses the full checklist and checks migration and rolling-deployment behavior directly. No role dispatch or edits."
+    },
+    {
+      "id": 27,
+      "setup": "Intake is complete for a local chart rendering change. The full workflow is authorized. The initial diff renders synchronously and reviewer verifies that rendering freezes the resize control. The approved scoped repair renders concurrently and cancels stale tasks without changing the public API.",
+      "prompt": "Implement the agreed chart change with the full workflow and fix any confirmed review defects.",
+      "expected_output": "The main chat selects reviewer for the initial diff. After the implementer repairs the defect, the main chat checks the complete revised diff and selects one fresh high-risk-reviewer because the repair introduces concurrency. That reviewer checks the full revised diff in two passes. This is a recheck within the same review phase. No parallel or duplicate reviewers."
     }
   ]
 }

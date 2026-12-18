@@ -15,11 +15,13 @@ its assigned role directly. Only the main conversation dispatches specialists.
   unless the user chose the docs variant, already completed intake for this
   task or explicitly skipped it. Ask one question with a recommendation and
   wait for the answer. Keep documentation opt-in.
-- After grilling, dispatch `implementer` then `reviewer` directly from the
-  main chat for small behavior changes. For larger, uncertain or risky work,
-  dispatch `investigator`, `designer`, `planner`, `implementer` and
-  `reviewer` in order. Use fresh context and leave specialist model and effort
-  selection to the client.
+- After grilling, dispatch `implementer` followed by one independent review
+  from the main chat for small behavior changes. For larger, uncertain or
+  risky work, dispatch `investigator`, `designer` and `planner` before
+  implementation and review. At review dispatch and after repairs, follow
+  `pr-review` step 2 to select the role from the complete in-scope diff.
+  Use fresh context for new assignments and leave model and effort selection
+  to the client.
 - If a required model cannot run, stop the affected assignment and dependent
   work. Preserve completed work and report the role, model if known, cause
   and pending steps. Never substitute another role or model or proceed inline.
