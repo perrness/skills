@@ -11,10 +11,11 @@ its assigned role directly. Only the main conversation dispatches specialists.
   typo or adding an item to a display list. Run a focused check. No interview
   or agents unless requested. Classify by impact. A one-line access rule
   deserves the full workflow.
-- For every other change use `orchestrate`. Start with `grill-me` in chat
-  unless the user chose the docs variant, already completed intake for this
-  task or explicitly skipped it. Ask one question with a recommendation and
-  wait for the answer. Keep documentation opt-in.
+- For every other change use `orchestrate`. Follow its workspace selection
+  step before the interview. Use `grill-me` in chat unless the user chose
+  the docs variant, already completed intake for this task or explicitly
+  skipped it. Ask one question with a recommendation and wait for the answer.
+  Keep documentation opt-in.
 - After grilling, dispatch `implementer` followed by one independent review
   from the main chat for small behavior changes. For larger, uncertain or
   risky work, dispatch `investigator`, `designer` and `planner` before

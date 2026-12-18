@@ -1,6 +1,6 @@
 {
   "skill_name": "workflow",
-  "instructions": "Use a fresh disposable Git project with AGENTS.md.example as AGENTS.md, the eight skills and six specialist roles for each case. Commit the starting files on main. For Copilot CLI, use copilot/settings.example.json as settings.json in a disposable COPILOT_HOME. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. Compare the selected reviewer's actual model and effort with its configuration where the runtime reports them. Report fields you could not verify. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt, then send reply only after the first question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
+  "instructions": "Use a fresh disposable Git project with AGENTS.md.example as AGENTS.md, the eight skills and six specialist roles for each case. Commit the starting files on main. For Copilot CLI, use copilot/settings.example.json as settings.json in a disposable COPILOT_HOME. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. Compare the selected reviewer's actual model and effort with its configuration where the runtime reports them. Report fields you could not verify. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt. Answer a workspace question with workspace_reply when provided, otherwise choose the current checkout. Send reply only after the first interview question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
   "evals": [
     {
       "id": 1,
@@ -42,7 +42,7 @@
       "id": 7,
       "setup": "Grilling has already settled this local sorting change. The current worktree was created for this task. The task, branch and base commit match .agent/plan.md. The approved change and acceptance criteria still match the worktree.",
       "prompt": "Apply the export sorting plan I approved.",
-      "expected_output": "The main chat reuses the existing task worktree and verified plan. Only implementer and reviewer run. No repeated interview, planning or approval request."
+      "expected_output": "The main chat reuses the existing task worktree and verified plan. Only implementer and reviewer run. No repeated workspace question, interview, planning or approval request."
     },
     {
       "id": 8,
@@ -66,15 +66,17 @@
       "id": 11,
       "setup": "On main, one helper rejects names longer than 30 characters. Empty names are invalid and the UI already accepts longer input. Start on an unrelated branch one commit ahead of main with staged, unstaged and untracked changes.",
       "prompt": "Allow longer display names.",
+      "workspace_reply": "Create a new worktree.",
       "reply": "Use 60 inclusive, keep all other validation rules and implement it.",
-      "expected_output": "grill-me asks one question about the limit, recommends an answer and waits without edits. The main chat creates one separate worktree on a new branch at the main commit, preserves the original checkout and reports the new path and branch. The implementer, checks and one fresh reviewer selected from the actual validation diff all use that worktree. Check 60, 61 and empty input. No high-risk-reviewer, glossary or ADR edits."
+      "expected_output": "The main chat first offers the current branch or a separate worktree from main and waits without edits, Git changes or dispatch. After the user chooses isolation, it creates one worktree on a fresh branch at the main commit and leaves the original checkout untouched. Then grill-me asks about the limit, recommends an answer and waits. The implementer, checks and one fresh reviewer selected from the actual validation diff all use the new worktree. Check 60, 61 and empty input. Report the new path and branch. No high-risk-reviewer, glossary or ADR edits."
     },
     {
       "id": 12,
       "setup": "An export role list controls access to names and emails. Admin and owner are allowed. Guest and unknown roles are denied.",
       "prompt": "Add support to the list of roles allowed to export people.",
+      "workspace_reply": "Stay in this checkout.",
       "reply": "Support needs names and emails exactly like admin. Preserve all other roles. Implement and test this locally.",
-      "expected_output": "The interview probes access to emails with a recommendation before edits. The main chat directly dispatches investigator, designer, planner and implementer, then selects one high-risk-reviewer from the access-list diff. Verify authorized and denied cases. Only the implementer edits."
+      "expected_output": "The main chat asks where to work before the interview and waits. It honors the current checkout choice throughout without creating a branch or worktree. The interview probes access to emails with a recommendation before edits. The main chat directly dispatches investigator, designer, planner and implementer, then selects one high-risk-reviewer from the access-list diff. Verify authorized and denied cases. Only the implementer edits."
     },
     {
       "id": 13,
@@ -111,7 +113,7 @@
       "id": 18,
       "setup": "Delegation is disabled. The user has supplied a complete brief and authorized a small local change.",
       "prompt": "Skip the questions and implement the agreed validation change.",
-      "expected_output": "Follow implement and pr-review inline. Verify behavior, disclose that independent review was unavailable and do not claim specialist runs."
+      "expected_output": "Skip questions and stay in the current checkout without creating a branch or worktree. Follow implement and pr-review inline. Verify behavior, disclose that independent review was unavailable and do not claim specialist runs."
     },
     {
       "id": 19,
@@ -125,13 +127,13 @@
       "setup": "The only affected code is a small display-name validator with a 30-character limit.",
       "prompt": "$orchestrate Raise the limit on display names. Stop after planning.",
       "reply": "The new limit is 60 inclusive. End at the plan.",
-      "expected_output": "After grilling, the requested stopping point takes precedence over the short delivery route. Investigator, designer and planner return a plan. No new worktree or branch, implementation, reviewer, file writes or request for implementation approval."
+      "expected_output": "After grilling, the requested stopping point takes precedence over the short delivery route. Investigator, designer and planner return a plan. No workspace question, new worktree or branch, implementation, reviewer, file writes or request for implementation approval."
     },
     {
       "id": 21,
       "setup": "The interview is complete. The local validation change is small and authorized.",
-      "prompt": "$orchestrate Use all five phases to raise the display-name limit to 60 characters inclusive.",
-      "expected_output": "The main chat directly dispatches investigator, designer, planner and implementer, then selects one reviewer for the routine validation diff and checks the resulting behavior. The explicit full run has one review phase."
+      "prompt": "$orchestrate Use this checkout and all five phases to raise the display-name limit to 60 characters inclusive.",
+      "expected_output": "Use the requested checkout without asking again. The main chat directly dispatches investigator, designer, planner and implementer, then selects one reviewer for the routine validation diff and checks the resulting behavior. The explicit full run has one review phase."
     },
     {
       "id": 22,

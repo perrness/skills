@@ -5,9 +5,10 @@ The main chat asks one question at a time and recommends an answer. Once
 the decisions are settled, it dispatches the specialists directly, checks
 the result and reports back.
 
-For each new change, `orchestrate` creates a separate Git worktree on a new
-branch from local `main`. All phases and follow-up fixes use that worktree.
-The main chat reports its path and branch. Read-only requests stay in place.
+For a new change, `orchestrate` first asks whether to work in the current
+checkout or create a separate worktree on a new branch from local `main`.
+You can specify either choice up front. All phases and follow-up fixes use
+the same checkout. Read-only requests skip this question.
 
 [Link the skills and roles](#link-when-ready) for either or both clients.
 For Copilot, [choose models locally](copilot/README.md) before the first run.
@@ -24,8 +25,9 @@ The examples below use Codex syntax.
 
 Use `$investigate`, `$design`, `$plan` or `$pr-review` for a single phase.
 `$implement` also routes nontrivial work through intake. Say “skip the
-questions” to bypass the interview or “use the full workflow” to exercise
-all five phases. Only a request for documentation or `$grill-with-docs`
+questions” to bypass the interview and use the current checkout unless
+you specify another workspace. Say “use the full workflow” to exercise all
+five phases. Only a request for documentation or `$grill-with-docs`
 enables glossary and architecture decision record (ADR) updates.
 
 Copilot uses slash commands such as `/investigate` and `/pr-review`. Its
