@@ -5,10 +5,11 @@ The main chat asks one question at a time and recommends an answer. Once
 the decisions are settled, it dispatches the specialists directly, checks
 the result and reports back.
 
-For a new change, `orchestrate` first asks whether to work in the current
-checkout or create a separate worktree on a new branch from local `main`.
-You can specify either choice up front. All phases and follow-up fixes use
-the same checkout. Read-only requests skip this question.
+For a new change, `orchestrate` reuses any workspace selected by you or the
+session, including one selected with `codex --worktree` or `copilot --worktree`.
+Otherwise it asks whether to use the current checkout or create a separate
+worktree on a new branch from local `main`. All phases and follow-up fixes use
+the selected workspace. Read-only requests skip this question.
 
 [Link the skills and roles](#link-when-ready) for either or both clients.
 For Copilot, [choose models locally](copilot/README.md) before the first run.
@@ -22,7 +23,9 @@ The examples below use Codex syntax.
 | `$grill-me Stress-test a proposal to expire unused credits. Interview only.` | Chat only. No implementation or files. |
 | `$grill-with-docs Define order-line cancellation, then implement it.` | Interview with inline glossary updates and selective ADRs, then direct specialist dispatch. |
 | `$orchestrate Help me add CSV export. Stop after the plan.` | Interview, investigation, design and plan. Implementation waits for a request to continue. |
-| “Finish it” after a completed code change | `finish-it` commits the task, lands it on remote `main`, closes its issue and cleans up locally. |
+| “Finish it” after a completed code change | `finish-it` verifies and commits the task, publishes a feature branch and returns one PR link per affected repository. |
+| “Merge the task PR” | `finish-it` uses the host's protected merge path and verifies the result. |
+| “Clean up the worktree for the merged task” | `finish-it` verifies the merge and removes eligible local resources created by the workflow. |
 
 Use `$investigate`, `$design`, `$plan` or `$pr-review` for a single phase.
 `$implement` also routes nontrivial work through intake. Say “skip the
@@ -38,16 +41,20 @@ planning skill alone, ask “Use the plan skill to plan this change. Stop there.
 ## Finish a task
 
 Once the change is ready, say **“finish it”**, use `$finish-it` in Codex or
-`/finish-it` in Copilot CLI. [Finish it](finish-it/SKILL.md) uses the existing
-task workspace. It checks the change, commits only that work and merges it
-into `main`. It pushes to the remote for `main` or follows the project's PR
-rules. Implementation and review alone leave publishing to you.
+`/finish-it` in Copilot CLI. [Finish it](finish-it/SKILL.md) uses the task
+workspace, verifies and commits only task changes, and pushes a feature ref.
+It opens or updates a PR for each affected repository and stops with the
+links. Use `$finish-it commit only` for a local commit.
 
-After verifying the change on remote `main`, it closes a confirmed, resolved
-issue and removes the task's clean linked worktree and merged local branch
-when safe. It keeps the primary checkout, unrelated edits and remote branches.
-You can narrow the request, for example `$finish-it commit only` or
-“finish it and keep the worktree”.
+Use `$finish-it merge` or say “land the task PR” to use the host's merge
+rules. Automatic cleanup applies only to merges performed and confirmed
+during that request. For an earlier or externally completed merge, use
+`$finish-it cleanup` or say “clean up the merged task”. Cleanup requires a
+verified merge and evidence that the workflow created the eligible local
+worktree or branch. It preserves active, session-managed and pre-existing
+workspaces. Say “merge and keep the worktree” to preserve the task workspace
+even after a successful merge.
+The host handles linked issue automation.
 
 ## Codex roles and costs
 
