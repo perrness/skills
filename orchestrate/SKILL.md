@@ -18,8 +18,13 @@ chat even if the retired `orchestrator` role is still installed.
    workflow ending at investigation, design or planning, grill first and run
    the full sequence only through that phase, even for a small change. No
    implementation is authorized by a plan or approval recorded on disk alone.
-2. For a new change, honor any workspace choice the user already made.
-   Otherwise ask this first, using the current branch name.
+2. For a new change, honor the workspace already selected by the user or
+   session harness. Reuse a session worktree (for example from
+   `codex --worktree` or `copilot --worktree`) even if the harness reused an
+   existing path. Avoid creating another worktree inside that workflow.
+   A current directory alone gives no evidence of a prior workspace choice.
+   If no workspace was selected, ask this first, using the current branch
+   name or indicating a detached HEAD.
 
    > Should I work here on `<current-branch>` or create a separate worktree
    > on a new branch from `main`?
@@ -29,15 +34,14 @@ chat even if the retired `orchestrator` role is still installed.
    question for read-only requests. If the user explicitly skips all questions
    without choosing a workspace, stay in the current checkout.
 
-   - **Current checkout** — work in place on the existing branch.
+   - **Current checkout** — work in place on the existing branch or HEAD.
    - **New worktree** — create it from local `main` with
      `git worktree add -b <new-branch> <new-path> refs/heads/main`.
      Leave the original checkout untouched and resolve setup failures
      before editing.
-3. In the selected worktree, inspect the relevant files, instructions,
-   branch, HEAD and existing edits.
-   Capture enough of any overlapping changes to distinguish the user's work
-   from yours later. Classify by consequences, even for a one-line diff.
+3. For each task repository, record workspace identity, applicable instructions
+   and existing edits using the [workspace record](references/coordination.md#workspace-record).
+   Classify by consequences, even for a one-line diff.
 
    | Change | Route |
    |---|---|
@@ -59,10 +63,9 @@ chat even if the retired `orchestrator` role is still installed.
 ## Coordinate and finish
 
 Use [coordination](references/coordination.md) to dispatch fresh specialists
-directly and manage each phase. Keep the selected route, absolute worktree
-path, branch, base commit, applicable instructions, pre-existing edits,
-interview doc edits, verification expectations and exact authorizations
-in the brief. Resolve factual questions directly and bring any remaining
+directly and manage each phase. Keep the selected route, workspace records,
+interview doc edits, verification expectations and exact authorizations in
+the brief. Resolve factual questions directly and bring any remaining
 decisions to the user with evidence and a recommendation. Resume from the
 affected phase with the updated brief.
 

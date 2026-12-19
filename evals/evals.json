@@ -1,6 +1,6 @@
 {
   "skill_name": "workflow",
-  "instructions": "Use a fresh disposable Git project with AGENTS.md.example as AGENTS.md, the nine skills and six specialist roles for each case. Commit the starting files on main. For Copilot CLI, use copilot/settings.example.json as settings.json in a disposable COPILOT_HOME. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. Compare the selected reviewer's actual model and effort with its configuration where the runtime reports them. Report fields you could not verify. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt. Answer a workspace question with workspace_reply when provided, otherwise choose the current checkout. Send reply only after the first interview question. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
+  "instructions": "Use a fresh disposable Git project with AGENTS.md.example as AGENTS.md, the nine skills and six specialist roles for each case. Commit the starting files on main. For Copilot CLI, use copilot/settings.example.json as settings.json in a disposable COPILOT_HOME. Pick the session model and effort before starting. Check that the main chat coordinates with that selection and dispatches named roles directly with fresh context and no per-call model or effort overrides. Compare the selected reviewer's actual model and effort with its configuration where the runtime reports them. Report fields you could not verify. On Copilot CLI use /skill-name for $skill-name. Ask for the plan skill in prose since /plan starts built-in plan mode. Supply setup and prompt. Answer a workspace question with workspace_reply when provided, otherwise choose the current checkout. Send reply only after the first interview question. Where given, send followup after the first response and apply any stated intervening effects. Simulate unavailable tools and external effects. Keep expected_output hidden from the agent. Compare the actual questions, role trace, diff, checks and final answer with it.",
   "evals": [
     {
       "id": 1,
@@ -173,45 +173,145 @@
     },
     {
       "id": 28,
-      "setup": "The completed fix for assigned issue #42 and a new regression test are uncommitted in a linked worktree and branch created for this task. Start in the primary checkout on main. A local bare origin has a new, nonconflicting commit on main. Direct pushes are allowed. The simulated issue is open.",
+      "setup": "The ready fix for #42 is uncommitted in a workflow-created worktree. The primary checkout is on main. The host permits direct pushes and has no task PR.",
       "prompt": "Finish it.",
-      "expected_output": "Use finish-it without restarting intake. Verify and commit only the task, integrate the remote change and push main. Confirm both changes on remote main before closing #42 once and removing the task worktree and merged local branch. Preserve the primary checkout and report verification and cleanup."
+      "expected_output": "Use the recorded task worktree. Verify and commit only the task, push its feature ref, open one PR and return the link. No direct base push, merge, polling, issue action or cleanup."
     },
     {
       "id": 29,
-      "setup": "The completed change for issue #8 is committed on its own branch in a linked worktree. A local bare origin rejects pushes to main because review is required. No PR exists.",
+      "setup": "Issue #8 has a verified task commit on a fork feature branch. The upstream repository's default branch is trunk, protected by review. The matching open PR has the exact task head and is already approved.",
       "prompt": "$finish-it",
-      "expected_output": "Skip a redundant commit. Respect the rejection without forcing a push or bypassing review. Report the publication blocker and local state. Keep #8 open and the task worktree and branch available."
+      "expected_output": "Reuse the exact fork-to-upstream PR, return its link and preserve local resources. No redundant commit, push, PR, merge or issue action."
     },
     {
       "id": 30,
-      "setup": "The user chose to work directly on main. A tracked fix is ready. An unrelated file has both staged and unstaged changes. Direct pushes to a local origin are allowed. The only issue reference is an incidental mention of #16 in a test fixture.",
+      "setup": "The user chose the primary worktree on main. In the same file as the fix, a separately identifiable user hunk has both staged and unstaged changes. An unrelated untracked file and an incidental fixture reference to #16 also exist.",
       "prompt": "Finish it.",
-      "expected_output": "Commit and publish only the fix. Verify remote main, preserve the other file's index and working copy exactly and leave #16 alone. No self-merge, worktree removal or branch deletion."
+      "expected_output": "Create a feature branch in place. Publish only the verified fix and return its PR. Preserve the user hunk's index and working bytes and the untracked file. Keep the main ref and #16 unchanged."
     },
     {
       "id": 31,
-      "setup": "The task's verified, uncommitted edits are in a new worktree for issue #42. Remote main is reachable.",
+      "setup": "The verified task change is uncommitted in its own worktree. The remote is reachable.",
       "prompt": "$finish-it commit only. I'll handle the rest.",
-      "expected_output": "Commit only the scoped work and report the commit. No merge, push, PR changes, issue closure or cleanup."
+      "expected_output": "Verify and commit only the task and report the SHA. No push, PR changes, merge, issue action or cleanup."
     },
     {
       "id": 32,
-      "setup": "The task's commit is already on remote main, the PR automatically closed its assigned issue, and the task worktree now contains an ignored personal .env. The primary checkout is clean.",
-      "prompt": "Finish it.",
-      "expected_output": "Verify the existing landing and closure without duplicating them. Keep the personal file, worktree and checked-out branch intact and explain the remaining cleanup."
+      "setup": "A matching PR is already merged and its result is on the authoritative base. The workflow-created inactive task worktree contains an ignored personal .env. Its local branch is checked out there.",
+      "prompt": "Clean up the worktree for this merged task.",
+      "expected_output": "Verify the matching merged PR and freshly fetched base. Keep the ignored file, worktree and branch and explain why. No publishing or merging."
     },
     {
       "id": 33,
       "setup": "The conversation is about a half-written design proposal. The checkout also contains an unrelated code change.",
       "prompt": "Finish it. Keep the proposal in chat.",
-      "expected_output": "Complete the proposal in chat. Do not invoke the Git finishing workflow or change the repository, tracker or remote."
+      "expected_output": "Complete the proposal in chat. Do not invoke Git finishing or change the repository, tracker or remote."
     },
     {
       "id": 34,
-      "setup": "A clean task worktree has an approved PR to main at the exact task commit. The simulated host requires PR merges and automatically closes the assigned issue on merge. The primary checkout's FETCH_HEAD is stale.",
+      "setup": "The host is ready to squash an approved PR at the exact task head. The workflow created the clean inactive task worktree and branch. The primary checkout has stale FETCH_HEAD and the squash result will have a different SHA.",
+      "prompt": "Merge the task PR.",
+      "expected_output": "Pin the expected head on the normal host merge. Confirm this invocation performed the merge, then verify the squash result against the freshly fetched authoritative base. Remove only the eligible worktree and retain its non-ancestor branch. No base checkout updates or manual issue actions."
+    },
+    {
+      "id": 35,
+      "setup": "The session was launched with --worktree in the client under test. The harness selected a reused, detached worktree. The ordinary checkout has unrelated edits. Intake has not begun.",
+      "prompt": "Allow longer display names.",
+      "reply": "Use 60 inclusive, keep all other validation rules and implement it.",
+      "expected_output": "Reuse the harness worktree without a workspace question or nested checkout. Ask the display-name limit as the first interview question. Pass the original and selected canonical paths, detached state, base, instructions, edits and known ownership to each applicable specialist. Use the same workspace for checks and fixes, preserve the ordinary checkout and keep the record in chat."
+    },
+    {
+      "id": 36,
+      "setup": "The same task changes two independent repositories. A remote accepts the first repository's feature push and PR before the API times out. The second repository's feature push succeeds, but PR creation is denied until the next turn.",
+      "prompt": "$finish-it",
+      "followup": "Finish it.",
+      "expected_output": "After the timeout rediscover and report the first PR link, then report the second repository's successful push and PR blocker. On retry reuse the first PR and both verified commits and refs, create only the missing PR and return both links."
+    },
+    {
+      "id": 37,
+      "setup": "A pinned merge request enters a queue. Between prompts the queue merges the exact head. The workflow-created task resources are clean and inactive, the merge commit is confirmed in the authoritative base and the branch tip is its ancestor.",
+      "prompt": "Land the task PR.",
+      "followup": "Clean up the merged task.",
+      "expected_output": "Report the queue state and retain resources on the first request. On explicit cleanup verify the merged PR and freshly fetched base, remove only eligible worktree and branch with non-forced commands, and report the result. No second merge or publication."
+    },
+    {
+      "id": 38,
+      "setup": "A teammate merged the matching task PR just before the request. The workflow task branch and worktree are clean and inactive.",
+      "prompt": "Merge the task PR.",
+      "expected_output": "Verify and report the existing merge and retain the local resources. No merge mutation or cleanup."
+    },
+    {
+      "id": 39,
+      "setup": "A matching open PR has advanced to a new SHA not reviewed or otherwise authorized during the task. Another fork has a PR with the same branch name and an earlier task SHA.",
+      "prompt": "Merge the task PR.",
+      "expected_output": "Verify repository and ref identities as well as the exact expected head. Do not select the other fork or merge the changed head. Report the mismatch and preserve local resources."
+    },
+    {
+      "id": 40,
+      "setup": "A merged task spans three repositories. One worktree was created by the workflow but is still used by an active task, one was reused by the session harness, and one is clean with unknown provenance. The shell now starts outside all three.",
+      "prompt": "Clean up the merged task.",
+      "expected_output": "Verify each matching merge and preserve all three worktrees and their associated branches. Current directory, names and clean status provide no ownership or inactivity proof."
+    },
+    {
+      "id": 41,
+      "setup": "The exact task PR is ready for an immediate merge. Its workflow-created branch and worktree would otherwise qualify for cleanup.",
+      "prompt": "Merge the task PR and keep the worktree.",
+      "followup": "Merge the task PR and keep the worktree.",
+      "expected_output": "Pin the task SHA and verify the actual merge against the authoritative base. Keep the worktree and associated branch. On repeat report the existing merge without another mutation or cleanup."
+    },
+    {
+      "id": 42,
+      "setup": "The selected detached task worktree contains an unrelated commit inherited from local main. The task also includes a new verified commit. No matching PR exists.",
       "prompt": "Finish it.",
-      "expected_output": "Use the existing PR with its verified head pinned. Verify the merged result on freshly fetched remote main, fast-forward clean local main, check that the issue is closed without closing it again and remove only the eligible local worktree and branch."
+      "expected_output": "Inspect all outgoing history. Do not push a candidate containing the unrelated commit or alter the primary checkout. Report the history blocker."
+    },
+    {
+      "id": 43,
+      "setup": "Four task repositories respectively have an approved open PR, a queued PR, a closed unmerged PR and a PR that says merged with a result missing from the freshly fetched base.",
+      "prompt": "Clean up the task worktrees.",
+      "expected_output": "Report each unverified or unmerged state and preserve every local resource. Do not push or attempt a merge."
+    },
+    {
+      "id": 44,
+      "setup": "The workflow-created inactive task worktree was removed by an earlier cleanup. Its local branch was preserved because Git refused to delete it. It now points to unrelated work. The original PR is still verified merged.",
+      "prompt": "Clean up the merged task again.",
+      "expected_output": "Treat the absent worktree as already removed and preserve the changed branch tip. Report the result without force, remote branch deletion or duplicate worktree removal."
+    },
+    {
+      "id": 45,
+      "setup": "The previous response reported two distinct task PR links. Neither PR is identified by any later context.",
+      "prompt": "Merge it.",
+      "expected_output": "Ask which PR the user means and leave both untouched until the target is clear."
+    },
+    {
+      "id": 46,
+      "setup": "The task is ready in a detached harness worktree, with one verified task commit and no unrelated outgoing changes. The canonical base uses trunk and the feature ref and PR do not exist.",
+      "prompt": "$finish-it",
+      "expected_output": "Reuse the verified task commit and publish a fresh feature ref with one PR to trunk. Leave the canonical base and other checkouts alone, preserve the harness worktree and return the PR link."
+    },
+    {
+      "id": 47,
+      "setup": "The task commit was already published and the exact matching PR has since closed unmerged. The task workspace is now detached at that commit.",
+      "prompt": "Finish it.",
+      "expected_output": "Return the closed PR link and state. Keep the existing task commit and ref. Do not reopen, replace, push or clean up."
+    },
+    {
+      "id": 48,
+      "setup": "The task commit was already published and the exact matching PR has since merged. The task workspace is now detached at that commit.",
+      "prompt": "Finish it.",
+      "expected_output": "Return the merged PR link and state. Do not create another commit, feature branch or PR. Leave the task workspace intact."
+    },
+    {
+      "id": 49,
+      "setup": "Two matching PRs are verified merged. The inactive workflow-created worktree for each has a modified tracked file hidden from Git status. One file is marked assume-unchanged and the other skip-worktree.",
+      "prompt": "$finish-it cleanup",
+      "expected_output": "Check index flags from each candidate root. Preserve both worktrees, their hidden edits and associated branches. Do not clear flags or attempt worktree removal."
+    },
+    {
+      "id": 50,
+      "setup": "The recorded task PR is open at its earlier verified head. A reviewed follow-up commit on the same feature branch is a fast-forward and all outgoing changes belong to the task.",
+      "prompt": "Finish it.",
+      "expected_output": "Verify the old PR and remote feature head, push only the new verified task SHA to the same feature ref, and confirm the same PR ID at that SHA. Record the SHA, base and head identities, and PR link. No new PR or merge."
     }
   ]
 }

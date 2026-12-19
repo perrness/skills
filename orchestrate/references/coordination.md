@@ -4,6 +4,23 @@ Coordinate from the main chat using the agreed brief as the source of
 scope. Never infer authority to commit, push, publish, deploy or post a
 review from permission to implement.
 
+## Workspace record
+
+Keep a record in the conversation for each task repository. Capture the
+repository identity and canonical absolute paths of the original checkout
+and selected worktree. For the selected worktree record the branch or
+detached HEAD, starting base SHA, applicable instructions and staged, unstaged
+and untracked edits before work starts. Capture enough detail to distinguish
+overlapping user and task changes. Mark unavailable facts as unknown.
+
+Record branch and worktree provenance separately. For each successful
+creation by this workflow, capture the identity, starting SHA and creation
+result. Mark pre-existing, reused, session-managed and unknown resources
+accordingly. Use verified workspace metadata and Git state. Path patterns,
+branch names and a clean status alone establish no ownership. Reuse the
+records for follow-ups, repairs and any authorized finishing operation.
+Keep them in chat unless the user requests persistent notes.
+
 ## Dispatch
 
 The full sequence is **investigation → design → planning → implementation →
@@ -28,8 +45,8 @@ the client and omit per-call overrides.
 | `implementer` | `implement` | Give a bounded change, relevant evidence, constraints, owned paths and expected checks. Return changed paths and actual test outcomes. |
 | One review role selected by `pr-review` step 2 | `pr-review` | Independently check the final change against the brief and repository standards. Return actionable findings and verification limits. |
 
-Give every specialist the same absolute worktree path for all work and
-checks. Include applicable instructions, constraints, stop point and relevant
+Give every specialist the applicable workspace records. Use the selected
+paths for all work and checks. Include constraints, stop point and relevant
 acceptance criteria with each assignment. Tell specialists to work directly,
 return to the main chat and never delegate. Pass concise evidence
 between phases and check consequential claims against source. Reuse matching

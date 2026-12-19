@@ -3,9 +3,15 @@
 Apply these routing rules in the main conversation. A delegated agent follows
 its assigned role directly. Only the main conversation dispatches specialists.
 
-- When the user says “finish it” for a completed coding task or invokes
-  `finish-it`, use that skill in the existing task workspace. Honor any
-  limits on publishing or cleanup. Never run it automatically after review.
+- Use `finish-it` in the existing task workspace when the user says “finish
+  it” for a completed coding task or invokes the skill. For a bare request,
+  verify and commit only task changes, publish a feature ref and return one
+  PR link per affected repository. Use `$finish-it merge` or “land the task PR”
+  for a protected merge and eligible cleanup when this request performs and
+  confirms the merge. Use `$finish-it cleanup` or “clean up the merged task”
+  to verify a prior, external or previously queued merge and clean up eligible
+  resources. Honor “commit only” and preservation requests. Never publish
+  automatically after review.
 - Honor the requested endpoint. Use `grill-me`, `investigate`, `design`, `plan`
   or `pr-review` for that phase alone and stop. For a workflow with a stopping
   point, run `orchestrate` only through that phase regardless of size. Use
@@ -14,8 +20,9 @@ its assigned role directly. Only the main conversation dispatches specialists.
   typo or adding an item to a display list. Run a focused check. No interview
   or agents unless requested. Classify by impact. A one-line access rule
   deserves the full workflow.
-- For every other change use `orchestrate`. Follow its workspace selection
-  step before the interview. Use `grill-me` in chat unless the user chose
+- For every other change use `orchestrate`. Reuse the workspace selected by
+  the user or session, or follow workspace selection before the interview.
+  Use `grill-me` in chat unless the user chose
   the docs variant, already completed intake for this task or explicitly
   skipped it. Ask one question with a recommendation and wait for the answer.
   Keep documentation opt-in.
