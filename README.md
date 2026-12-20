@@ -61,6 +61,16 @@ when the evidence supports it. Reviews stay read-only. To take a proposal
 forward, explicitly select it and state where the workflow should stop.
 `orchestrate` carries the scope, acceptance checks and finding ID forward.
 
+## Simplify project instructions
+
+Use `$simplify-instructions` in Codex or `/simplify-instructions` in Copilot
+CLI. Name a project, path or audit finding. The [skill](simplify-instructions/SKILL.md)
+compares applicable instructions with executable checks, proposes edits with
+evidence and preserves local exceptions and their rationale. The proposal is
+read-only. Explicitly approve a proposal and its files to take it through
+`orchestrate`. For a local-only profile, personal edits require an approved
+local override outside the repository and stay out of commits and publication.
+
 ## Finish a task
 
 Once the change is ready, say **“finish it”**, use `$finish-it` in Codex or
@@ -177,8 +187,8 @@ The response identifies the role, model if known, cause and pending work.
 
 ### Upgrade an existing install
 
-Preview and apply for each installed client to link `finish-it` and
-`project-audit` along with `architecture-review`, and install `high-risk-reviewer`.
+Preview and apply for each installed client to link the new shipped skills
+and install `high-risk-reviewer`.
 The helper also converts direct Codex role symlinks from this checkout to
 regular copies and retires this checkout's obsolete coordinator links. Merge
 the updated example into each project's `AGENTS.md` where you copied the old

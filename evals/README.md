@@ -1,8 +1,8 @@
 # Workflow trials
 
 Run `python3 -B -m unittest discover -s evals -v` for offline installer,
-discovery and project audit report contract checks. The six runnable Git
-cases are available for both clients.
+discovery, project audit report contract and instruction fixture checks. The
+six runnable Git cases are available for both clients.
 
 ```sh
 python3 -B -m evals.run --list
@@ -52,3 +52,10 @@ To add a runnable scenario, add its prompt and operator criterion in
 both clients. Keep expected outcomes out of the installed bundle and project.
 [The extended routing catalog](evals.json) describes additional hand-prepared
 trials, including cases that require a simulated host.
+
+The instruction fixture uses one checkout with two root instruction overlays.
+The offline tests verify the retained approval, explanation, check command and
+nested override, and the obsolete command's removal. They also verify that
+`audit_events` passes in the legacy manifest and fails in the root manifest in
+both versions. Agent behavior remains unobserved until the separate blinded
+trial described in the extended catalog runs.
