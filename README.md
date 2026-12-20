@@ -239,7 +239,9 @@ skill-relative file changes. Change rows use `added`, `modified` or `deleted`
 with nullable old and new Git modes and object IDs.
 
 The mapping status is `unchanged`, `changed`, `first-review`, `moved`,
-`deleted`, `missing`, `personal` or `error`. Directory status identifies
+`deleted`, `missing`, `skipped`, `personal` or `error`. A skipped row
+records its exact source revision in `skippedSha` and retains its reviewed
+base. Directory status identifies
 `unchanged`, `changed`, `moved`, `deleted` or `missing`, and only moved
 rows include `movedTo`. Local status is `clean`, `edited`, `missing`,
 `not-applicable` or `error`. Unavailable or inapplicable revision fields,
@@ -274,6 +276,12 @@ choose **Run workflow** on the default branch for a fresh run. To pause both
 scheduled and manual runs, choose **Disable workflow** in the workflow menu.
 To stop only the weekly schedule, remove the `schedule` trigger from the
 [workflow file](.github/workflows/upstream-digest.yml).
+
+### Review and adopt upstream changes
+
+Use the [upstream review workflow](upstream/review.md) to compare upstream
+changes with local behavior, prepare an adaptation, and stage a verified
+proposal for one PR.
 
 ## Test before installing
 

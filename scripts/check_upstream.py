@@ -100,7 +100,8 @@ def load_manifest(path=MANIFEST):
         if not SOURCE_ID.fullmatch(mapping_id) or mapping_id in ids:
             raise ValueError(f"invalid mapping ID {mapping_id!r}")
         ids.add(mapping_id)
-        if mode == "personal" and mapping["source"] is None and not dirs and reviewed is None:
+        skipped = mapping.get("skippedSha")
+        if mode == "personal" and mapping["source"] is None and not dirs and reviewed is None and skipped is None:
             if valid_path(destination):
                 continue
         if (
@@ -110,6 +111,7 @@ def load_manifest(path=MANIFEST):
             and len(dirs) == len(set(dirs))
             and (destination is None if mode == "watch-only" else valid_path(destination))
             and (reviewed is None or OID.fullmatch(reviewed))
+            and (skipped is None or OID.fullmatch(skipped))
         ):
             continue
         raise ValueError(f"invalid mapping {mapping_id!r}")
@@ -279,7 +281,8 @@ def mapping_report(mapping, snapshot, local_root, local_sha, local_error):
     if snapshot:
         row["diffUrl"] = compare_url(snapshot.source["repository"], old_sha, new_sha)
         row["errors"].extend(snapshot.errors)
-        if not snapshot.errors:
+        skipped = not snapshot.errors and new_sha and mapping.get("skippedSha") == new_sha
+        if not snapshot.errors and not skipped:
             try:
                 old = snapshot.tree(old_sha) if old_sha else {}
                 row["directories"] = [snapshot.directory(path, old) for path in mapping["upstreamDirs"]]
@@ -297,6 +300,8 @@ def mapping_report(mapping, snapshot, local_root, local_sha, local_error):
                     "first-review" if old_sha is None else
                     "changed" if "changed" in statuses else "unchanged"
                 )
+        if skipped:
+            row.update(status="skipped", skippedSha=new_sha, directories=[])
     if folder := mapping["localDestination"]:
         try:
             if local_error:
@@ -359,7 +364,7 @@ def render_summary(report):
                 continue
             local = mapping["localDestination"] or "watch-only"
             lines.append(f"  {mapping['id']} ({local}) {mapping['status']}, local {mapping['localStatus']}")
-            if mapping["status"] != "unchanged" and mapping["diffUrl"]:
+            if mapping["status"] not in {"unchanged", "skipped"} and mapping["diffUrl"]:
                 lines.append(f"    {mapping['diffUrl']}")
             for directory in mapping["directories"]:
                 if directory["status"] == "unchanged":

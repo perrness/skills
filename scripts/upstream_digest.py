@@ -126,7 +126,7 @@ def render_digest(report):
     for row in report["mappings"]:
         directories = [directory for directory in row["directories"]
                        if directory["status"] != "unchanged"]
-        upstream = row["status"] not in {"unchanged", "personal", "error"}
+        upstream = row["status"] not in {"unchanged", "personal", "error", "skipped"}
         local = row["localStatus"] in {"edited", "missing"}
         if not (upstream or local):
             continue
