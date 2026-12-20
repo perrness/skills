@@ -59,3 +59,17 @@ nested override, and the obsolete command's removal. They also verify that
 `audit_events` passes in the legacy manifest and fails in the root manifest in
 both versions. Agent behavior remains unobserved until the separate blinded
 trial described in the extended catalog runs.
+
+The verification fixture exercises the notes app with isolated data and checks
+readiness and the visible CLI result. To run it directly, choose a new evidence
+directory outside the project and generated skill.
+
+```sh
+python3 evals/fixtures/create-verification/verify.py /private/tmp/notes-verification
+```
+
+Read `evidence.json` in the supplied directory. The fixture removes its
+temporary data on completion. For failure and blocker cases, use new run
+directories with `--force-failure` or `--python /path/to/missing/python`.
+The offline suite also exercises generator conflicts, output scopes and
+repeats. The extended catalog defines the separate client conversation trial.

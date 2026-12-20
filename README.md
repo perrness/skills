@@ -71,6 +71,48 @@ read-only. Explicitly approve a proposal and its files to take it through
 `orchestrate`. For a local-only profile, personal edits require an approved
 local override outside the repository and stay out of commits and publication.
 
+## Teach an agent to verify an app
+
+[Install the workflow skills](#link-when-ready), then start a fresh session in
+any app checkout. Use `$create-verification` in Codex or
+`/create-verification` in Copilot CLI. For example, ask it to map the CLI's
+save-and-reload journey and preview a personal verification skill. The
+[creation skill](create-verification/SKILL.md) uses existing project drivers,
+previews setup and cleanup, and records what to observe. Approve the preview
+before creating `verify-<project>`. An authorized demo keeps its run evidence
+outside the generated skill.
+
+The helper requires Python 3.11 or newer. You can preview a reviewed
+[feature map](create-verification/fixtures/features.json) from a path outside
+this checkout. Supply physical paths if a directory has an alias, such as
+`/private/tmp` for `/tmp` on macOS. Output paths reject symlinks.
+
+```sh
+python3 /path/to/skills/create-verification/scripts/generate.py \
+  /path/to/reviewed-features.json --repo /path/to/project
+```
+
+Append `--apply` only after reviewing the map and output. A matching repeat
+leaves files untouched. Any differing output is a conflict that you can
+resolve by reviewing and editing the existing recipe directly.
+If publication stops partway through, inspect the reported output directory.
+Move the entire directory somewhere outside the client skills directories to
+preserve its contents, then rerun the preview and apply.
+The default personal preview also checks for an existing recipe in the
+native Codex and Copilot skills directories, including configured client
+homes. For an explicit destination, check your client's discovery order
+for another recipe with the same name before applying.
+
+| Scope | Discovery path |
+|---|---|
+| Personal default | `~/.agents/skills` outside the work repo for both default clients |
+| Personal with a custom client location | Pass `--skills-dir` with the directory your client scans. For custom Copilot homes, use `$COPILOT_HOME/skills`. If using Codex's legacy layout, select `$CODEX_HOME/skills`. |
+| Explicit team scope | Pass `--team` for `<project>/.agents/skills`. |
+
+Start a new session in the app checkout and check `/skills` in Codex or
+`/skills list` in Copilot CLI. Invoke `$verify-<project>` or
+`/verify-<project>` with a journey ID.
+
 ## Finish a task
 
 Once the change is ready, say **“finish it”**, use `$finish-it` in Codex or

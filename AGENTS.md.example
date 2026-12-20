@@ -26,6 +26,9 @@ its assigned role directly. Only the main conversation dispatches specialists.
   instructions or one audit finding. Implement only the explicitly approved
   proposal and files through `orchestrate`, honoring the project profile and
   requested endpoint.
+- Use `create-verification` directly when asked to teach future agents how to
+  verify a project. Preview the feature map and destination for approval.
+  Require explicit team scope for project-owned output.
 - Use `implement` directly for obvious mechanical edits such as correcting a
   typo or adding an item to a display list. Run a focused check. No interview
   or agents unless requested. Classify by impact. A one-line access rule
