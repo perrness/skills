@@ -121,6 +121,16 @@ runs it within the authorized scope and reports what happened. For a
 structured handoff, request the [version 1 run record](verify/references/run-v1.md)
 and name where to retain its evidence.
 
+## Prevent a recurring mistake
+
+Use `$correct` in Codex or `/correct` in Copilot CLI. Describe what should
+happen and optionally point to a review comment, diff or failing test. You
+can also ask it to look for recurring mistakes in local history. The
+[skill](correct/SKILL.md) returns a read-only proposal with concrete cases
+and a verification command. To implement, select the correction and request
+the workflow endpoint. The workflow checks the original mistake and a valid
+case, uses `verify` for the fixed result and preserves independent review.
+
 ## Finish a task
 
 Once the change is ready, say **“finish it”**, use `$finish-it` in Codex or
