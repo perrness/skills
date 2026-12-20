@@ -191,6 +191,62 @@ in `$CODEX_HOME/agents/<role>.toml`. Check availability in your client.
 Removing both fields uses the session defaults. All roles inherit the
 parent's permission settings.
 
+## Check upstream skills
+
+The [inventory](upstream/inventory.md) records the initial review and
+attributions for Matt Pocock's skills and Lauren Tan's pstack. The
+[manifest](upstream/manifest.json) pins the discovery catalog and each
+mapping's reviewed commit separately. An adapted mapping can track a skill
+and its upstream dependencies together. A watch-only mapping has no local
+destination. Personal mappings identify local skills without an upstream
+review. Use unchanged mode for an upstream copy.
+
+Supply local bare Git repositories with the manifest refs and reviewed
+commits available. Keep the upstream repositories outside this checkout.
+Run this command from the skills repository.
+
+```sh
+python3 -B scripts/check_upstream.py \
+  --repo matt=/path/to/matt.git --repo pstack=/path/to/cursor-plugins.git
+```
+
+Append `--json` to print the [version 1 report](upstream/report-v1.example.json).
+The checker pins each current ref once and compares Git trees, including
+reference files, scripts and file modes. The discovery report identifies new
+skills, exact moves and deletions. A move requires an identical full tree
+under exactly one removed path and one new path. Ambiguous or edited moves
+appear as deletions and new skills. A null reviewed commit requests a first
+review. Only paths inside each source's catalog root are compared.
+
+The report gives per-source discovery revisions, per-mapping review
+revisions and the local checkout revision. Its local status compares raw
+working-copy bytes and modes to local `HEAD`, including untracked files inside
+the skill directory. The checker skips Git filters so it can inspect files
+without running configured filter commands. Line-ending conversion such as
+`core.autocrlf` can therefore appear as a local edit. Use `--local-root` to
+inspect a different skills checkout.
+A report with source, mapping or local errors exits with status 1 and still
+includes successful comparisons. Invalid manifest or command input exits
+with status 2. Identical inputs produce identical output. Checking reads
+only local repositories and leaves the manifest and installed skills alone.
+
+The JSON report uses `version: 1`, `localSha`, `sources`, `mappings` and
+`errors`. A source row gives `newSkills` with pinned tree URLs,
+`movedSkills` with old and new paths, and `deletedSkills` as paths.
+`commitTime` comes from the pinned current commit. Each mapping gives the
+upstream and local paths, its tracking mode, and a `directories` array with
+skill-relative file changes. Change rows use `added`, `modified` or `deleted`
+with nullable old and new Git modes and object IDs.
+
+The mapping status is `unchanged`, `changed`, `first-review`, `moved`,
+`deleted`, `missing`, `personal` or `error`. Directory status identifies
+`unchanged`, `changed`, `moved`, `deleted` or `missing`, and only moved
+rows include `movedTo`. Local status is `clean`, `edited`, `missing`,
+`not-applicable` or `error`. Unavailable or inapplicable revision fields,
+comparison links, local destinations and commit times are JSON null.
+Check the top-level errors array for records with `scope`, `id` and
+`message` before acting on an incomplete comparison.
+
 ## Test before installing
 
 Run `python3 -B -m unittest discover -s evals -v` with Python 3.11 or newer.
