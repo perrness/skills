@@ -1,7 +1,8 @@
 # Workflow trials
 
-Run `python3 -B -m unittest discover -s evals -v` for offline installer and
-discovery checks. The six runnable Git cases are available for both clients.
+Run `python3 -B -m unittest discover -s evals -v` for offline installer,
+discovery and project audit report contract checks. The six runnable Git
+cases are available for both clients.
 
 ```sh
 python3 -B -m evals.run --list

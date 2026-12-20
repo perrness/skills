@@ -38,6 +38,19 @@ Copilot uses slash commands such as `/investigate` and `/pr-review`. Its
 `/plan` command starts the built-in plan mode. To run this workflow's
 planning skill alone, ask “Use the plan skill to plan this change. Stop there.”
 
+## Audit a repository
+
+Open a session in the checkout and ask for a repository audit. In Codex use
+`$project-audit`. In Copilot CLI use `/project-audit`. Add a repository-relative
+path to narrow the audit, for example `Audit services/billing only`.
+The audit works from local files, checks for existing protections and returns
+a short list of improvements with evidence and acceptance checks. Issue
+history is optional. The checkout stays read-only.
+
+For a machine-readable reply, add `Return version 1 JSON with request ID audit-42`.
+The [audit report contract](project-audit/references/report-v1.md) defines the
+fields and links to example payloads.
+
 ## Finish a task
 
 Once the change is ready, say **“finish it”**, use `$finish-it` in Codex or
@@ -105,9 +118,10 @@ with destinations on the same or next line, and ATX heading anchors. It skips
 code spans, indented code and fenced code, including quoted fences. Validation
 treats four-space-indented list continuations as code. Place checked links
 outside those continuations.
-Put fixtures under `evals/fixtures/` and upstream checkouts
-outside this repository. Run the offline suite and add a trial when the
-skill introduces a new routing or handoff rule.
+Put trial source fixtures under `evals/fixtures/` and upstream checkouts
+outside this repository. Keep distributable report examples with their
+skill. Run the offline suite and add a trial when the skill introduces a new
+routing or handoff rule.
 
 ## Link when ready
 
@@ -153,8 +167,8 @@ The response identifies the role, model if known, cause and pending work.
 
 ### Upgrade an existing install
 
-Preview and apply for each installed client to link `finish-it` and install
-`high-risk-reviewer`.
+Preview and apply for each installed client to link `finish-it` and
+`project-audit` and install `high-risk-reviewer`.
 The helper also converts direct Codex role symlinks from this checkout to
 regular copies and retires this checkout's obsolete coordinator links. Merge
 the updated example into each project's `AGENTS.md` where you copied the old
