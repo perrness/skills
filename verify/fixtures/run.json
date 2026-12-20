@@ -1,0 +1,180 @@
+{
+  "version": 1,
+  "runId": "verify-display-name-001",
+  "checkout": "disposable-display-name",
+  "revision": "4945286fcc057229e8c0e9d78ac9006edafa05fa",
+  "changeId": "75c7fb2ec1c19d39ed955bd8b0b970e9f90c8ed415a663e3a6be2454431d1c58",
+  "changeState": "changed",
+  "startedAt": "2026-12-20T12:42:10.821Z",
+  "endedAt": "2026-12-20T12:42:11.075Z",
+  "endSnapshot": {
+    "checkout": "disposable-display-name",
+    "revision": "4945286fcc057229e8c0e9d78ac9006edafa05fa",
+    "changeId": "75c7fb2ec1c19d39ed955bd8b0b970e9f90c8ed415a663e3a6be2454431d1c58",
+    "changeState": "changed"
+  },
+  "invocations": {
+    "suite": {
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_app"
+      ],
+      "cwd": ".",
+      "startedAt": "2026-12-20T12:42:10.821Z",
+      "endedAt": "2026-12-20T12:42:10.933Z",
+      "exitCode": 1,
+      "matchedCount": 3
+    },
+    "browser": {
+      "argv": [
+        "./tools/form-driver",
+        "display-name"
+      ],
+      "cwd": ".",
+      "startedAt": "2026-12-20T12:42:10.933Z",
+      "endedAt": "2026-12-20T12:42:10.934Z",
+      "exitCode": null,
+      "matchedCount": null
+    },
+    "prompt": {
+      "argv": [
+        "python3",
+        "-B",
+        "-c",
+        "from app import valid_display_name; print(valid_display_name('Ada'))"
+      ],
+      "cwd": ".",
+      "startedAt": "2026-12-20T12:42:10.934Z",
+      "endedAt": "2026-12-20T12:42:10.956Z",
+      "exitCode": 0,
+      "matchedCount": null
+    },
+    "zero": {
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_app",
+        "-k",
+        "test_accepts_40_typo"
+      ],
+      "cwd": ".",
+      "startedAt": "2026-12-20T12:42:10.956Z",
+      "endedAt": "2026-12-20T12:42:11.057Z",
+      "exitCode": 5,
+      "matchedCount": 0
+    }
+  },
+  "results": [
+    {
+      "id": "test_app.DisplayNameTest.test_rejects_empty",
+      "outcome": "passed",
+      "expected": "Reject an empty display name",
+      "observed": "Runner reported ok for the exact test",
+      "invocationIds": [
+        "suite"
+      ],
+      "artifacts": [
+        {
+          "path": "reports/suite.txt",
+          "provenance": "runnerReport"
+        }
+      ]
+    },
+    {
+      "id": "test_app.DisplayNameTest.test_accepts_40",
+      "outcome": "failed",
+      "expected": "Accept a 40-character display name",
+      "observed": "valid_display_name returned False",
+      "invocationIds": [
+        "suite"
+      ],
+      "artifacts": [
+        {
+          "path": "reports/suite.txt",
+          "provenance": "runnerReport"
+        }
+      ]
+    },
+    {
+      "id": "test_app.DisplayNameTest.test_browser",
+      "outcome": "skipped",
+      "expected": "Show the limit in an interactive form",
+      "observed": "Runner skipped the test because it requires an interactive form",
+      "invocationIds": [
+        "suite"
+      ],
+      "artifacts": [
+        {
+          "path": "reports/suite.txt",
+          "provenance": "runnerReport"
+        }
+      ]
+    },
+    {
+      "id": "display-name.form",
+      "outcome": "blocked",
+      "expected": "The form accepts a valid display name",
+      "observed": "The form driver could not be launched because it was missing",
+      "invocationIds": [
+        "browser"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "display-name.expression",
+      "outcome": "manual",
+      "expected": "Observe True when evaluating a display name of Ada",
+      "observed": "Observed True, matching the expectation",
+      "invocationIds": [
+        "prompt"
+      ],
+      "artifacts": [
+        {
+          "path": "reports/expression.txt",
+          "provenance": "toolOutput"
+        },
+        {
+          "path": "reports/manual.md",
+          "provenance": "agentObservation"
+        }
+      ]
+    },
+    {
+      "id": "test_app.DisplayNameTest.test_accepts_40_typo",
+      "outcome": "unknown",
+      "expected": "Observe the selected case",
+      "observed": null,
+      "invocationIds": [
+        "zero"
+      ],
+      "artifacts": [
+        {
+          "path": "reports/zero.txt",
+          "provenance": "runnerReport"
+        }
+      ]
+    }
+  ],
+  "cleanup": {
+    "status": "complete",
+    "details": "Removed the disposable copy of the app and test sources. Retained the redacted reports."
+  },
+  "gaps": [
+    "The form driver was missing.",
+    "The filter test_accepts_40_typo matched zero tests. The requested ID has no observed result."
+  ],
+  "snapshotScope": {
+    "scheme": "git-inputs-v1",
+    "paths": [
+      "app.py",
+      "test_app.py"
+    ]
+  }
+}

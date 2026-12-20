@@ -1,7 +1,7 @@
 # Workflow trials
 
 Run `python3 -B -m unittest discover -s evals -v` for offline installer,
-discovery, project audit report contract and instruction fixture checks. The
+discovery, report contracts and behavior fixture checks. The
 six runnable Git cases are available for both clients.
 
 ```sh
@@ -73,3 +73,12 @@ temporary data on completion. For failure and blocker cases, use new run
 directories with `--force-failure` or `--python /path/to/missing/python`.
 The offline suite also exercises generator conflicts, output scopes and
 repeats. The extended catalog defines the separate client conversation trial.
+
+The standalone verification fixture pairs
+[the display-name app](fixtures/app.py) with [a targeted suite](fixtures/verify).
+The offline checks reproduce the documented pass, failure, retry, skip,
+missing tool and zero-match cases and check the
+[run example](../verify/fixtures/run.json) against its retained reports.
+Use the [operator setup](fixtures/verify/scenarios.md) for cases 69–72 in the
+extended catalog, which cover cleanup and phase boundaries in disposable
+client sessions.

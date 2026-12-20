@@ -113,6 +113,14 @@ Start a new session in the app checkout and check `/skills` in Codex or
 `/skills list` in Copilot CLI. Invoke `$verify-<project>` or
 `/verify-<project>` with a journey ID.
 
+## Verify a behavior
+
+Run `$verify` in Codex or `/verify` in Copilot CLI with a behavior or exact
+test ID. The skill maps the expected observation to an existing check,
+runs it within the authorized scope and reports what happened. For a
+structured handoff, request the [version 1 run record](verify/references/run-v1.md)
+and name where to retain its evidence.
+
 ## Finish a task
 
 Once the change is ready, say **“finish it”**, use `$finish-it` in Codex or

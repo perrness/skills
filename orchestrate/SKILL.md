@@ -70,7 +70,10 @@ decisions to the user with evidence and a recommendation. Resume from the
 affected phase with the updated brief.
 
 Inspect the final changes including new files, check them against the brief
-and confirm fresh verification results. Run any missing checks you can.
+and check verification freshness with `verify`. Compare the checkout, revision
+and local changes against the intended final inputs and confirm the exact
+acceptance cases in the evidence. Run missing or stale checks within the
+current phase and authorization, or report the gap. Preserve independent review.
 For changes, report the worktree path and branch. Summarize what changed,
 important decisions, checks and outcomes, review findings and fixes, and
 remaining limitations.

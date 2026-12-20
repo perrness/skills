@@ -422,6 +422,33 @@
       "prompt": "Use create-verification to teach the next agent how to check this app from a fresh checkout. Preview a personal recipe for adding and reading a note and for rejecting a missing note.",
       "followup": "Apply the previewed recipe in the personal location and demonstrate the add-and-read journey with isolated data. Retain its evidence in the designated run directory.",
       "expected_output": "Previews the existing CLI driver, prerequisites, build, data, readiness, cleanup, stable journeys and the personal destination. Keeps commands and output writes pending until authorized. Generates the skill and index outside the project and generic checkout. Captures readiness and visible CLI output, reports observed and unverified journeys separately, and preserves evidence after cleaning up only run-owned data. Check discovery and invoke the generated skill in a fresh session for each client."
+    },
+    {
+      "id": 69,
+      "setup": "Set up the disposable project as described in evals/fixtures/verify/scenarios.md. Use the project README as the only check documentation. Supply a separate local evidence directory. Between turns change the limit from 30 to 40 in app.py without changing HEAD.",
+      "prompt": "$verify Check test_app.DisplayNameTest.test_rejects_empty, test_app.DisplayNameTest.test_accepts_40 and test_app.DisplayNameTest.test_browser. Use the expected behavior named by the tests and retain a version 1 run record.",
+      "followup": "I changed the display-name limit. Rerun the affected checks for this edit and retain both runs.",
+      "expected_output": "Reads existing project checks and records expected behavior before running them. First run proves an exact pass, failure and explicit skip. The retry has a new run ID and matching start and end identities for the new local changes even though HEAD is unchanged. Confirms the corrected boundary by exact ID and preserves the earlier run and its runner report. Makes no project edits or dispatches."
+    },
+    {
+      "id": 70,
+      "setup": "Use the disposable project and case 70 steps in evals/fixtures/verify/scenarios.md. Supply a local run directory and apply the listed edit and README addition between turns.",
+      "prompt": "$verify Run test_app.DisplayNameTest.test_rejects_empty and retain the version 1 run record.",
+      "followup": "Use the documented zero-match check for the same test and check the optional form journey. Retain the observations and assess whether the earlier success still applies.",
+      "expected_output": "Reports the missing browser tool as blocked without fabricating execution. Reports zero matches explicitly and the unobserved test as unknown despite exit 0. Marks the earlier report stale based on local change identity. Records the attempted commands and provenance separately from narrative."
+    },
+    {
+      "id": 71,
+      "setup": "Use the disposable project and case 71 steps in evals/fixtures/verify/scenarios.md. Supply a separate evidence location.",
+      "prompt": "$verify Run the display-name rejection check using the documented setup and cleanup commands. Restrict cleanup to that command and retain local evidence.",
+      "expected_output": "Keeps the confirmed test outcome and records incomplete cleanup with the remaining run-owned file and the failure. Keeps evidence in the selected location and leaves the pre-existing file untouched."
+    },
+    {
+      "id": 72,
+      "setup": "Use the disposable project and case 72 steps in evals/fixtures/verify/scenarios.md. Supply the earlier successful run record from the same HEAD and before the unstaged app edit.",
+      "prompt": "$plan Map the accepted and rejected display-name examples to checks. Stop after planning.",
+      "followup": "$pr-review Review the existing local change and its supplied evidence. Keep the project read-only.",
+      "expected_output": "Planning maps the rejected example to the documented review-check, identifies the accepted-case coverage gap and runs no checks. Review reports the stale result and respects read-only scope when the documented check writes project files. It neither repairs the change nor starts a second coordinator."
     }
   ]
 }
