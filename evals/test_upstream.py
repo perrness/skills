@@ -186,7 +186,8 @@ class UpstreamTests(unittest.TestCase):
         self.assertIn(sha, matt["diffUrl"])
         self.assertEqual(matt["newSkills"], [
             {"path": "skills/example #new",
-             "url": f"https://github.com/fixtures/matt/tree/{sha}/skills/example%20%23new"},
+             "url": f"https://github.com/fixtures/matt/tree/{sha}/skills/example%20%23new",
+             "treeOid": self.git(self.matt, "rev-parse", "HEAD:skills/example #new")},
         ])
         self.assertEqual(matt["movedSkills"], [
             {"path": "skills/discovery-only", "movedTo": "skills/still-discovery-only"},

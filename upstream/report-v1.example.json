@@ -14,7 +14,8 @@
       "newSkills": [
         {
           "path": "skills/decision-record",
-          "url": "https://github.com/fixtures/matt/tree/729d656a2a2e8c9b780d0b03da0caa28507be5f0/skills/decision-record"
+          "url": "https://github.com/fixtures/matt/tree/729d656a2a2e8c9b780d0b03da0caa28507be5f0/skills/decision-record",
+          "treeOid": "e98e68610e29631e68df9d56bd78d8e95081db36"
         }
       ],
       "movedSkills": [],

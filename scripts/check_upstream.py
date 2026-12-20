@@ -254,7 +254,9 @@ class SourceSnapshot:
                 destinations = {row["movedTo"] for row in moved_skills}
                 for path in sorted(skill_paths(self.current) - skill_paths(old) - destinations):
                     url = f"{source['repository']}/tree/{self.sha}/{quote(path)}"
-                    new_skills.append({"path": path, "url": url})
+                    oid = git(self.repo, "rev-parse", "--verify", "--end-of-options",
+                              f"{self.sha}:{path}").decode().strip()
+                    new_skills.append({"path": path, "url": url, "treeOid": oid})
             except (GitError, OSError) as error:
                 errors.append(f"discovery baseline: {error}")
         return {

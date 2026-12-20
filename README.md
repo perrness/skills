@@ -231,8 +231,8 @@ with status 2. Identical inputs produce identical output. Checking reads
 only local repositories and leaves the manifest and installed skills alone.
 
 The JSON report uses `version: 1`, `localSha`, `sources`, `mappings` and
-`errors`. A source row gives `newSkills` with pinned tree URLs,
-`movedSkills` with old and new paths, and `deletedSkills` as paths.
+`errors`. A source row gives `newSkills` with pinned tree URLs and Git tree
+IDs (`treeOid`), `movedSkills` with old and new paths, and `deletedSkills` as paths.
 `commitTime` comes from the pinned current commit. Each mapping gives the
 upstream and local paths, its tracking mode, and a `directories` array with
 skill-relative file changes. Change rows use `added`, `modified` or `deleted`
@@ -246,6 +246,34 @@ rows include `movedTo`. Local status is `clean`, `edited`, `missing`,
 comparison links, local destinations and commit times are JSON null.
 Check the top-level errors array for records with `scope`, `id` and
 `message` before acting on an incomplete comparison.
+
+### Weekly upstream digest
+
+The **Upstream skills digest** workflow runs on the default branch on Mondays
+at 06:23 UTC. Run the same check from this checkout with Python 3.11 or later.
+
+```sh
+digest_dir=$(mktemp -d)
+python3 -B scripts/upstream_digest.py check --output "$digest_dir"
+```
+
+The command fetches the two public manifest sources into temporary bare Git
+repositories and writes `report.json` and `summary.md` to a new or empty output
+directory.
+It exits with status 1 after writing the files if any comparison failed.
+
+Open **Actions → Upstream skills digest** and select a run to read the summary
+and download **upstream-report** under **Artifacts**. The workflow updates its
+digest issue when the review findings change, reopening a closed digest if
+needed. A clean check or identical findings leave the issue as it is. A source
+failure appears alongside successful findings before the workflow reports
+failure.
+
+To retry the upstream fetches, choose **Re-run all jobs** on a failed run or
+choose **Run workflow** on the default branch for a fresh run. To pause both
+scheduled and manual runs, choose **Disable workflow** in the workflow menu.
+To stop only the weekly schedule, remove the `schedule` trigger from the
+[workflow file](.github/workflows/upstream-digest.yml).
 
 ## Test before installing
 
