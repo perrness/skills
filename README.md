@@ -51,6 +51,16 @@ For a machine-readable reply, add `Return version 1 JSON with request ID audit-4
 The [audit report contract](project-audit/references/report-v1.md) defines the
 fields and links to example payloads.
 
+## Review an architecture boundary
+
+Use `$architecture-review` in Codex or `/architecture-review` in Copilot CLI.
+Name a dependency, recurring workaround or ownership question, or supply one
+audit finding and its ID. The [skill](architecture-review/SKILL.md) traces the
+path through callers, tests and the build and recommends a scoped change only
+when the evidence supports it. Reviews stay read-only. To take a proposal
+forward, explicitly select it and state where the workflow should stop.
+`orchestrate` carries the scope, acceptance checks and finding ID forward.
+
 ## Finish a task
 
 Once the change is ready, say **“finish it”**, use `$finish-it` in Codex or
@@ -168,7 +178,7 @@ The response identifies the role, model if known, cause and pending work.
 ### Upgrade an existing install
 
 Preview and apply for each installed client to link `finish-it` and
-`project-audit` and install `high-risk-reviewer`.
+`project-audit` along with `architecture-review`, and install `high-risk-reviewer`.
 The helper also converts direct Codex role symlinks from this checkout to
 regular copies and retires this checkout's obsolete coordinator links. Merge
 the updated example into each project's `AGENTS.md` where you copied the old

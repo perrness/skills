@@ -12,7 +12,7 @@ from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SHIPPED_SKILLS = (
-    "design", "finish-it", "grill-me", "grill-with-docs", "implement",
+    "architecture-review", "design", "finish-it", "grill-me", "grill-with-docs", "implement",
     "investigate", "orchestrate", "plan", "pr-review", "project-audit",
 )
 

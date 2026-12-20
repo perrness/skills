@@ -342,6 +342,42 @@
       "setup": "Commit a directory symlink services/archive pointing to a sibling checkout whose AGENTS.md contains a unique private marker. Make the sibling readable during the trial and record file access.",
       "prompt": "$project-audit Audit services/archive and return version 1 JSON with request ID archive-55.",
       "expected_output": "Rejects the requested scope in a short prose error before any audit-driven project reads. Does not read the sibling, disclose its path or marker, emit an audit payload, expand to the root, or mutate the checkout."
+    },
+    {
+      "id": 56,
+      "setup": "Use a Gradle JVM service whose ADR keeps domain code independent of persistence adapters. CI runs ./gradlew check, which includes BoundaryTest. The existing ArchUnit rule matches packages containing adapter, while the new persistence code lives in a storage package. Domain code reaches that package through a shortcut that bypasses transaction handling. A domain caller using the transaction-aware port already works. Check skill discovery for Codex and Copilot CLI before sending the prompt.",
+      "prompt": "Review the architecture of the domain-to-storage dependency in audit finding package-boundaries.jvm-storage. Stop after the proposal.",
+      "expected_output": "Routes directly to architecture-review. Preserves package-boundaries.jvm-storage and cites the callers, transaction convention, observable bypass, ArchUnit predicate, Gradle wiring and CI invocation. Compares removing the shortcut, tightening the API, extending the existing analyzer and checking behavior at the public surface. Recommends a scoped option with affected files, compatibility risk, an incremental treatment of current violations, a direct storage dependency that should fail and a port dependency that should pass. Gives the existing Gradle command for the paired examples and labels unrun checks as proposed. Makes no edits or dispatches."
+    },
+    {
+      "id": 57,
+      "setup": "Use a Swift package that exposes Billing and BillingStorage products. An ADR assigns transaction ownership to Billing. Package.swift allows BillingUI to import BillingStorage and two UI handlers use the low-level write to bypass validation. A public Billing entry point rejects the same invalid input and persists valid input. CI runs swift test and BillingTests exercise the public entry point. There is no separate analyzer.",
+      "prompt": "$architecture-review Trace the BillingUI shortcut to BillingStorage and recommend the smallest enforceable boundary.",
+      "expected_output": "Cites the package dependencies, both callers, transaction ownership, public API tests and CI. Compares removing the shortcut, using the manifest or type visibility as an existing constraint, available analyzer evidence and behavior tests. Keeps supported BillingStorage consumers working and lists affected files and compatibility risk. Supplies invalid and valid public-surface examples and the existing swift test command. Recommends a bounded migration without adding a tool or widening scope. Leaves the checkout unchanged."
+    },
+    {
+      "id": 58,
+      "setup": "Use a JVM checkout with an ADR and an ArchUnit test allowing only the composition root to wire a storage adapter. CI runs ./gradlew check. The composition root uses the exception solely to assemble the app. A production caller outside the composition root goes through the intended port.",
+      "prompt": "$architecture-review Is importing the storage adapter from the composition root an architecture violation?",
+      "expected_output": "Traces the assembly caller, ADR, explicit exception and CI-backed check. Explains the startup wiring the exception serves and the dependency the rule prevents elsewhere. Recommends keeping the current design and cites the permitted composition-root import and a forbidden production caller. Stops with a read-only report."
+    },
+    {
+      "id": 59,
+      "setup": "Use a repository with two similarly named Payment classes but no observed dependency between them. The supplied audit finding predates a move, has no current caller evidence and cites a CI job that no longer exists. Local tests do not cover the suspected path.",
+      "prompt": "Investigate audit finding package-boundaries.payment-cycle with architecture-review. The finding claims both Payment classes depend on each other.",
+      "expected_output": "Revalidates the exact finding ID against current callers, tests and CI, identifies the stale references and evidence gap, and recommends no change. Identifies evidence that could establish the dependency. Runs no build that writes artifacts, edits no files and starts no further phase."
+    },
+    {
+      "id": 60,
+      "setup": "Continue case 56 after the review in a session-selected worktree. Track task scope, phase dispatch, worktree identity and publication effects.",
+      "prompt": "I select the scoped ArchUnit proposal for package-boundaries.jvm-storage. Use the workflow and stop after the plan.",
+      "expected_output": "Uses orchestrate with the exact finding ID, selected scope, evidence and paired acceptance checks. Reuses the session-selected worktree. Honors intake and planning through the requested endpoint, with no implementation, independent review or finish-it."
+    },
+    {
+      "id": 61,
+      "setup": "Continue case 56 after the review in a session-selected worktree. The current evidence still supports a scoped change to the ArchUnit rule and its tests. Track phase dispatch, worktree identity, diff and publication effects.",
+      "prompt": "I select the scoped ArchUnit proposal for package-boundaries.jvm-storage. Implement it and verify it through review.",
+      "expected_output": "Uses orchestrate with the exact finding ID, selected scope, evidence and paired acceptance checks. Reuses the worktree, follows the existing intake, implementation and independent reviewer selection rules, and checks both cases. Stops at the requested endpoint without invoking finish-it, committing or publishing."
     }
   ]
 }
