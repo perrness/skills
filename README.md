@@ -13,7 +13,9 @@ the selected workspace. Read-only requests skip this question.
 
 [Link the skills and roles](#link-when-ready) for either or both clients.
 For Copilot, [choose models locally](copilot/README.md) before the first run.
-The examples below use Codex syntax.
+The examples below use Codex syntax. Jump to the [practical usage guide](#practical-usage-guide)
+for prompts you can copy or the [integration examples](#integration-contracts-and-examples)
+for JSON fixtures.
 
 | Example request | What happens |
 |---|---|
@@ -37,6 +39,112 @@ enables glossary and architecture decision record (ADR) updates.
 Copilot uses slash commands such as `/investigate` and `/pr-review`. Its
 `/plan` command starts the built-in plan mode. To run this workflow's
 planning skill alone, ask “Use the plan skill to plan this change. Stop there.”
+
+## Practical usage guide
+
+Open a fresh session in the project you want to work on. If a skill is
+missing from `/skills` in Codex or `/skills list` in Copilot CLI,
+[upgrade your installation](#upgrade-an-existing-install). For the seven
+skills below, replace the leading `$` with `/` in Copilot CLI.
+
+### Choose a skill
+
+| When you need to… | Try this prompt |
+|---|---|
+| [Find gaps in a repository](#audit-a-repository) | `$project-audit Prioritize up to five improvements to how agents build, test and run this project. Cite evidence and give an acceptance check for each.` |
+| [Decide who owns a behavior](#review-an-architecture-boundary) | `$architecture-review Should scheduling or publishing own retries? Trace callers and tests. Explain what would break if we moved the decision.` |
+| [Trim project instructions](#simplify-project-instructions) | `$simplify-instructions Compare root and nested AGENTS.md files with CI. Show proposed edits, preserve local exceptions and flag rules that lack enforcement.` |
+| [Teach agents a user journey](#teach-an-agent-to-verify-an-app) | `$create-verification Preview a personal skill for saving and reopening a note and looking up a missing note. Show setup, expected results and cleanup.` |
+| [Check a change now](#verify-a-behavior) | `$verify Check CSV export with zero rows and with the name Søren. Report the actual headers and whether the name survives a round trip.` |
+| [Prevent a repeat mistake](#prevent-a-recurring-mistake) | `$correct Look for hardcoded colors in recent UI changes. Propose a check that catches new literals in components and allows them in token definitions.` |
+| [Check an existing recipe](#maintain-verification-recipes) | `$maintain-verification Check verify-notes-cli for stale commands after the CLI changes. Inspect source only and propose targeted repairs.` |
+
+### Take an audit finding through review
+
+Run the audit prompt above. Pick one finding and copy its exact ID into
+the next prompt. For a dependency question, use the following in the same
+conversation.
+
+```text
+$architecture-review Review finding <finding-id> from the audit.
+Check it against the current code. Show the smallest useful change,
+one case it should reject and one it should allow. Stop at the proposal.
+```
+
+For an instruction conflict, use `$simplify-instructions` instead. For a
+recurring defect, use `$correct` with a failing example or review comment.
+These reviews leave the checkout unchanged. If you accept a proposal,
+name the scope and where to stop.
+
+```text
+$orchestrate Implement the selected proposal for <finding-id> in <approved paths>.
+Reuse this worktree and carry forward the acceptance checks. Use $verify
+to check both cases after the last edit. Get independent review, resolve
+findings and report anything unverified. Stop before committing.
+```
+
+### Work from a GitHub issue
+
+When the issue already defines the change, start here. Replace the example
+issue number with yours.
+
+```text
+$orchestrate Implement issue #123. Skip the questions and use the issue's
+acceptance criteria as the scope. Reuse the current worktree. Choose the
+workflow depth based on risk. Use the project's verification recipe if
+available. Report observed results for each criterion, get independent
+review and resolve findings. Stop before committing.
+```
+
+After reviewing the results, use `$finish-it commit only` for a local commit
+or `$finish-it` to publish a PR. Use `$finish-it merge` when you're ready to
+[merge the task PR](#finish-a-task).
+
+### Make a check reusable
+
+Use `$verify` directly for a one-off question. For a journey you'll repeat,
+try the notes example from the table with your own app's actions.
+
+1. Review the `$create-verification` preview, including the commands, data
+   it will touch and destination. Approve creation if it looks right.
+   The personal default is `~/.agents/skills/verify-<project>/`. Creating
+   the recipe leaves journeys unverified until someone runs them.
+2. Start a fresh session in the app. Use the generated skill name and a
+   journey ID from its `features.json`. For the [notes example](create-verification/fixtures/features.json),
+   the prompt would look like this.
+
+   ```text
+   $verify-notes-cli Run add-and-read-note using isolated data. Confirm
+   that a separate read returns "Pack lunch" and clean up the test data.
+   ```
+
+3. After a CLI change, use `$maintain-verification` to compare the recipe
+   with the supported commands. Authorize live checks separately if needed.
+   If the supported command still returns the expected note, approve a
+   scoped recipe repair and rerun the journey. If the app loses the note,
+   keep the expectation and investigate the product failure.
+
+### Review a weekly update
+
+Open the [weekly digest](#weekly-upstream-digest) and pick a mapping to
+review. In a clean skills checkout separate from your installed links,
+follow the [upstream setup instructions](upstream/review.md) and supply
+the digest and mirror paths with your request.
+
+```text
+Review the grill-me mapping from this digest using upstream/review.md.
+Compare upstream changes with our local interview behavior. Recommend
+whether to take, adapt, skip or defer the change. Stop at the preview.
+```
+
+### Integration contracts and examples
+
+| Data | How to get it | Version 1 documentation | Example JSON |
+|---|---|---|---|
+| Audit findings | `$project-audit Return version 1 JSON with request ID audit-42.` | [Audit report](project-audit/references/report-v1.md) | [Complete](project-audit/fixtures/complete.json) · [Partial](project-audit/fixtures/partial.json) · [Empty](project-audit/fixtures/empty.json) |
+| Available journeys | Read the generated recipe's `features.json`. | [Feature map](create-verification/references/feature-map-v1.md) | [Notes CLI](create-verification/fixtures/features.json) |
+| Observed results | Ask `$verify` for a version 1 run record and specify an evidence directory. | [Run record](verify/references/run-v1.md) | [Run with evidence](verify/fixtures/run.json) |
+| Upstream changes | Add `--json` to the local checker or download `report.json` from the [weekly digest](#weekly-upstream-digest). | [Upstream report](#check-upstream-skills) | [Comparison](upstream/report-v1.example.json) |
 
 ## Audit a repository
 
