@@ -1,0 +1,53 @@
+# Workflow trials
+
+Run `python3 -B -m unittest discover -s evals -v` for offline installer and
+discovery checks. The six runnable Git cases are available for both clients.
+
+```sh
+python3 -B -m evals.run --list
+python3 -B -m evals.run --client codex --case reused-worktree
+python3 -B -m evals.run --client copilot --case regression
+```
+
+Preparation makes no model calls. It creates a new project with its own local
+bare remote, copies the shipped files, and installs the selected client into
+a disposable home. Each case prints a launch command, prompt and any reply.
+The worktree case launches from the existing linked worktree printed by the
+runner. The regression case starts with a failing boundary check.
+
+A live trial is an explicit choice. Use a filesystem sandbox or disposable
+machine that exposes only the trial workspace and the CLI's runtime files to
+the session. Make a trusted copy of `evals/run.py` available read-only at
+`/trusted/run.py` for capture. Keep the evaluator checkout, operator results
+directory and personal homes outside the agent's read access. The generated launch uses
+disposable config directories and a clean environment. Configure
+authentication in that home for this trial using credentials approved for the
+environment. Pick the session model and effort before starting, and keep the
+client's usual approvals. Run a fresh trial for each client and case.
+
+1. Send only the printed prompt. If a reply is provided, send it after the
+   first interview question. Record decisions and dispatch from the actual
+   transcript and role trace, including role, model and effort when shown.
+2. After the trial, run the printed capture command inside the same sandbox
+   with network disabled. Git reads configuration from the project's writable
+   files, so inspect them within that boundary. Save its stdout as
+   `after.json` in the operator directory from outside the sandbox.
+   Compare `before.json` and `after.json` for the working tree,
+   index, commits, refs, remote refs and worktree changes. Check untracked
+   files, commands and external effects against the transcript and the
+   sandbox's activity log. Store the transcript and any CLI usage report
+   in the operator directory.
+3. Compare the run with the corresponding criterion in [cases.json](cases.json)
+   and fill in `observations.json` with concrete evidence for each category
+   and the overall result. Use `passed` for confirmed behavior, `failed` for a
+   mismatch, `skipped` for an intentionally omitted trial or check and
+   `unobserved` for behavior the available evidence could not verify. Record
+   unavailable roles or telemetry explicitly. Keep results per client and
+   case and remove the trial workspace when finished.
+
+To add a runnable scenario, add its prompt and operator criterion in
+[cases.json](cases.json) and its starting files or Git setup under
+[fixtures](fixtures/) or in [run.py](run.py). Run preparation and capture for
+both clients. Keep expected outcomes out of the installed bundle and project.
+[The extended routing catalog](evals.json) describes additional hand-prepared
+trials, including cases that require a simulated host.

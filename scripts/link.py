@@ -1,14 +1,153 @@
 """Preview personal Codex or Copilot CLI installs and upgrades. Use --apply to write."""
 
 import argparse
+from collections import Counter
 import os
 from pathlib import Path
+import re
 import stat
 import tempfile
+from urllib.parse import unquote, urlsplit
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = sorted(path.parent for path in ROOT.glob("*/SKILL.md"))
+SHIPPED_SKILLS = (
+    "design", "finish-it", "grill-me", "grill-with-docs", "implement",
+    "investigate", "orchestrate", "plan", "pr-review",
+)
+
+
+def skill_sources():
+    discovered = {path.parent.name for path in ROOT.glob("*/SKILL.md")}
+    expected = set(SHIPPED_SKILLS)
+    errors = []
+    for label, names in (
+        ("Missing skill directories", expected - discovered),
+        ("Unexpected skill directories", discovered - expected),
+        ("Duplicate inventory names", {name for name, count in Counter(SHIPPED_SKILLS).items() if count > 1}),
+    ):
+        if names:
+            errors.append(f"{label}: {', '.join(sorted(names))}")
+
+    declared = []
+    for directory in sorted(discovered & expected):
+        source = ROOT / directory
+        skill = source / "SKILL.md"
+        if source.is_symlink() or skill.is_symlink() or not skill.is_file():
+            errors.append(f"{directory}/SKILL.md must be a regular file in a regular directory")
+            continue
+        lines = skill.read_text(encoding="utf-8").splitlines()
+        end = next((i for i, line in enumerate(lines[1:], 1) if line == "---"), 0)
+        names = [line.partition(":")[2].strip() for line in lines[1:end] if line.startswith("name:")]
+        if len(names) != 1 or not lines or lines[0] != "---":
+            errors.append(f"{directory}/SKILL.md must declare one frontmatter name")
+        else:
+            declared.append(names[0])
+            if names[0] != directory:
+                errors.append(f"{directory}/SKILL.md declares name {names[0]!r}, expected {directory!r}")
+
+        for document in sorted(source.rglob("*.md")):
+            for reference in local_references(document.read_text(encoding="utf-8")):
+                target = (document.parent / unquote(reference.path)).resolve() if reference.path else document
+                if not target.is_relative_to(ROOT) or not target.exists():
+                    errors.append(f"{document.relative_to(ROOT)} has invalid local reference {reference.geturl()!r}")
+                elif reference.fragment and target.suffix == ".md" and target.is_file():
+                    if unquote(reference.fragment) not in heading_anchors(target):
+                        errors.append(f"{document.relative_to(ROOT)} has invalid local reference {reference.geturl()!r}")
+
+    duplicates = sorted(name for name, count in Counter(declared).items() if count > 1)
+    if duplicates:
+        errors.append(f"Duplicate frontmatter names: {', '.join(duplicates)}")
+    if errors:
+        raise SystemExit("\n".join((*errors, "No changes made.")))
+    return tuple(ROOT / name for name in SHIPPED_SKILLS)
+
+
+REFERENCE_LABEL = r"^ {0,3}\[[^\]\n]+\]:"
+
+
+def markdown_prose(markdown):
+    """Extract prose from the block forms used in shipped skill documents."""
+    prose = []
+    fence = ""
+    previous_depth = 0
+    definition_open = False
+    for line in markdown.splitlines():
+        depth = 0
+        # Inside a fence, deeper quote markers are literal code.
+        while (not fence or depth < previous_depth) and (
+            quote := re.match(r"^ {0,3}>[ \t]?", line)
+        ):
+            depth += 1
+            line = line[quote.end():]
+        if depth != previous_depth:
+            fence = ""
+            definition_open = False
+            prose.append("")
+        previous_depth = depth
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if definition_open and line.strip() and not marker:
+            prose.append(line)
+            definition_open = False
+            continue
+        if fence:
+            if marker and marker[1].startswith(fence) and not marker[2].strip():
+                fence = ""
+        elif marker:
+            fence = marker[1]
+            prose.append("")
+        elif line.expandtabs(4).startswith("    "):
+            prose.append("")
+        else:
+            prose.append(line)
+        definition_open = not fence and re.fullmatch(REFERENCE_LABEL + r"[ \t]*", line)
+    return "\n".join(prose)
+
+
+def local_references(markdown):
+    """Find inline links and reference definitions outside Markdown code examples."""
+    code_span = r"(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n).)*?(?<!`)\1(?!`)"
+    prose = re.sub(code_span, " ", markdown_prose(markdown), flags=re.DOTALL)
+    starts = r"\]\(\s*|" + REFERENCE_LABEL + r"[ \t]*(?:\n[ \t]*)?"
+    for match in re.finditer(starts, prose, re.MULTILINE):
+        destination = link_destination(prose, match.end())
+        if destination:
+            url = urlsplit(destination)
+            if not url.scheme and not url.netloc:
+                yield url
+
+
+def link_destination(prose, start):
+    if prose[start:start + 1] == "<":
+        angled = re.match(r"<([^>\n]+)>", prose[start:])
+        return angled[1] if angled else ""
+    depth = 0
+    end = start
+    for char in prose[start:]:
+        if char.isspace() or (char == ")" and depth == 0):
+            break
+        if char == "(":
+            depth += 1
+        elif char == ")":
+            depth -= 1
+        end += 1
+    return prose[start:end] if not depth else ""
+
+
+def heading_anchors(document):
+    """Generate anchors for the ATX headings used by skill references."""
+    prose = markdown_prose(document.read_text(encoding="utf-8"))
+    headings = re.findall(r"^ {0,3}#{1,6}[ \t]+([^\n]+)", prose, re.MULTILINE)
+    anchors = set()
+    for heading in headings:
+        slug = re.sub(r"[^\w -]", "", heading.rstrip(" #").lower()).replace(" ", "-")
+        anchor = slug
+        index = 0
+        while anchor in anchors:
+            index += 1
+            anchor = f"{slug}-{index}"
+        anchors.add(anchor)
+    return anchors
 
 
 def entry_stat(path):
@@ -44,7 +183,7 @@ def install_targets(client, skipped):
     codex = Path(os.environ.get("CODEX_HOME") or home / ".codex").expanduser()
     if client == "copilot":
         copilot = Path(os.environ.get("COPILOT_HOME") or home / ".copilot").expanduser()
-    for source in SKILLS:
+    for source in skill_sources():
         if source.name in skipped:
             print(f"Skip bundled skill  {source.name}")
             continue
@@ -217,7 +356,7 @@ def main():
                         help="select the CLI to configure (default: codex)")
     parser.add_argument("--apply", action="store_true", help="apply the previewed changes")
     parser.add_argument("--skip-skill", action="append", default=[], metavar="NAME",
-                        choices=[path.name for path in SKILLS],
+                        choices=SHIPPED_SKILLS,
                         help="leave this skill alone, for example an existing grill-with-docs")
     args = parser.parse_args()
     try:

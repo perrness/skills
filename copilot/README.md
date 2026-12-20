@@ -7,7 +7,7 @@ choices stay local to each machine. The installer leaves settings alone.
 
 ## Set up a session
 
-1. Start `copilot` in the project. Check the nine skills with `/skills list`
+1. Start `copilot` in the project. Check the shipped skills with `/skills list`
    and browse the six roles with `/agent`.
 2. Pick an explicit session model and effort with `/model` for the main
    chat's interview and orchestration. With Auto, subagents
@@ -88,7 +88,7 @@ Test the two review roles against changes that match their assigned risk.
 Compare one role at a time using the same checkout, brief and checks in
 fresh sessions. Try GPT-6.3 Astra for implementation on a demanding change.
 Keep the choice that meets more acceptance criteria consistently. Use the
-[routing scenarios](../evals/evals.json) to check handoffs and refusals.
+[disposable workflow trials](../evals/README.md) to check handoffs and stopping rules.
 Consult GitHub's [model comparison](https://docs.github.com/en/copilot/reference/ai-models/model-comparison)
 and [CLI best practices](https://docs.github.com/en/copilot/how-tos/copilot-cli/cli-best-practices)
 when the available models change.

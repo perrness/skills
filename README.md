@@ -94,8 +94,20 @@ the six [Copilot profiles](copilot/agents/) with their Codex counterparts
 and validate the Copilot settings example. They check skill discovery in each
 installed CLI and role discovery and bundled model compatibility in Codex.
 Discovery checks skip missing clients. The suite makes no model calls.
-[Routing scenarios](evals/evals.json) exercise the actual conversation,
-handoffs and stopping rules separately.
+Use the [disposable workflow trials](evals/README.md) to exercise the actual
+conversation, handoffs and stopping rules.
+
+When adding a shipped skill, create a top-level directory with a `SKILL.md`
+whose frontmatter name matches its directory, and add the name to
+`SHIPPED_SKILLS` in [the installer](scripts/link.py). Keep skill references
+with their skill. Reference validation covers inline links, link definitions
+with destinations on the same or next line, and ATX heading anchors. It skips
+code spans, indented code and fenced code, including quoted fences. Validation
+treats four-space-indented list continuations as code. Place checked links
+outside those continuations.
+Put fixtures under `evals/fixtures/` and upstream checkouts
+outside this repository. Run the offline suite and add a trial when the
+skill introduces a new routing or handoff rule.
 
 ## Link when ready
 
@@ -107,7 +119,7 @@ Codex is the default. Keep the checkout in place so the links stay valid.
 | Codex | `python3 scripts/link.py` | `python3 scripts/link.py --apply` |
 | Copilot CLI | `python3 scripts/link.py --client copilot` | `python3 scripts/link.py --client copilot --apply` |
 
-By default both clients share nine skill folders through symlinks in
+By default both clients share the shipped skill folders through symlinks in
 `~/.agents/skills/`. Codex [requires regular TOML files](https://github.com/openai/codex/pull/39299)
 for role dispatch, so the helper copies them to `$CODEX_HOME/agents/`
 (default `~/.codex/agents/`). Copilot links Markdown profiles in

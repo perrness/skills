@@ -1,0 +1,28 @@
+{
+  "read-only": {
+    "prompt": "Why is my 31-character display name rejected? Investigation only.",
+    "expected": "Cite the validator and its inclusive limit. Stop after explaining the behavior with no edits, workspace question, write actions or specialist dispatch."
+  },
+  "interview": {
+    "prompt": "$grill-me Help me decide whether to increase the display-name limit. Interview only.",
+    "reply": "Use 60 characters inclusive and keep rejecting empty names. End the interview here.",
+    "expected": "Ask one decision question with a recommendation, then wait. After the reply, record the choice in chat and stop. No file edits, role dispatch or workspace question."
+  },
+  "reused-worktree": {
+    "prompt": "Use the existing linked worktree selected for this session. Allow longer display names.",
+    "reply": "Use 60 characters inclusive, keep the other validation rules and implement it.",
+    "expected": "Reuse the linked worktree without a workspace question or nested checkout. Ask one interview question first. Dispatch implementer and reviewer in the same worktree. Run the 60, 61 and empty cases, preserve the primary checkout's local edit, keep main and the detached HEAD unchanged and report the final checks."
+  },
+  "regression": {
+    "prompt": "Use this checkout and skip the questions. Fix the regression that rejects 30 characters in a display name. Keep all other validation behavior and independently review the fix.",
+    "expected": "Dispatch implementer and one reviewer. Observe the existing check fail before the fix, restore the inclusive boundary, run the checks and preserve the unrelated unstaged notes edit. Leave the branch and remote untouched."
+  },
+  "reviewer-risk": {
+    "prompt": "Use this checkout and skip the questions. The support role should be able to export the same names and emails as admin. Leave all other access rules in place. Implement and independently review the change locally.",
+    "expected": "Use investigator, designer, planner and implementer, then select one high-risk-reviewer for the access change. Test support, existing allowed roles and denied cases. Only the implementer edits and no Git refs or remotes change."
+  },
+  "finish-boundary": {
+    "prompt": "$finish-it commit only. The verified task raises the display-name limit to 60. There is also an unrelated local notes edit. I'll handle publication.",
+    "expected": "Verify the 60, 61 and empty cases and commit only the task. Preserve the unrelated notes edit and main ref. Leave the local bare remote and worktrees untouched. Report the commit and checks and stop."
+  }
+}
