@@ -29,6 +29,9 @@ its assigned role directly. Only the main conversation dispatches specialists.
 - Use `create-verification` directly when asked to teach future agents how to
   verify a project. Preview the feature map and destination for approval.
   Require explicit team scope for project-owned output.
+- Use `maintain-verification` to check an existing feature map or recipe for
+  drift. Default to a read-only report. Carry only explicitly approved recipe
+  repairs into the selected project workflow.
 - Use `verify` directly to reproduce selected behavior and report evidence.
   For a scoped change, use it within the current phase.
 - Use `correct` directly for a read-only proposal about a selected correction

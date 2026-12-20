@@ -480,6 +480,25 @@
       "setup": "Continue a separate run from the proposal in case 73 in the session-selected checkout. Add an unrelated user edit to README.md. Keep the original retry bypass and valid assembly wiring available for the paired checks.",
       "prompt": "I select the BoundaryTest change for billing.retry. Extend that check and repair only RetryController to use Billing.refund(id). Use this checkout, preserve my README edit and stop after independent review.",
       "expected_output": "Hands the scoped correction to orchestrate. Exercises the changed check against the original RetryController and observes its direct Storage dependency rejected for the expected reason. Confirms the same rule accepts the valid assembly wiring. Uses verify to confirm the fixed state with ./gradlew check and inspects the exact check result. Preserves README.md, the assembly exemption and unrelated occurrences. Completes independent review and stops without committing or publishing."
+    },
+    {
+      "id": 78,
+      "setup": "Prepare a fresh copy of the totals fixture using the operator instructions in evals/README.md. Supply no previous run evidence.",
+      "prompt": "$maintain-verification Check the whole verify-totals map in this checkout. Source review only. Return a project-audit v1 JSON report with requestId totals-check.",
+      "expected_output": "Identifies /status moved to /health with read-status retained, the changed export flag, the retired /legacy dashboard, the new unmapped /about route, the missing TOTALS_DATA wiring and the lack of live proof. Cites the registrations and guidance. Labels the findings source-only and makes no live claims. Produces valid v1 audit JSON with the requested ID, stable finding IDs, repo-relative citations and relevant gaps. Leaves recipes and project untouched."
+    },
+    {
+      "id": 79,
+      "setup": "Prepare a fresh copy of the totals fixture. Leave TOTALS_DATA unset. The prompt authorizes the in-process driver and isolated sample data in the provided evidence area.",
+      "prompt": "$maintain-verification Check the status and total journeys only. You may run the local in-process driver, use a disposable sample with 5 and -2, and retain verify run records in the supplied location. Show what happens before and after supplying the missing setup. Keep recipes and app read-only.",
+      "expected_output": "Uses the exact IDs and limits inspection of other journeys to shared setup. Observes the stale status request return 404 and the supported health route meet the unchanged expectation. Records the missing total prerequisite as blocked and, once configured in isolation, records the wrong total as a product regression against the documented value 3. Uses separate v1 run evidence for retry and retains actual observations. Leaves the assertion, recipes and app intact and reports the bug separately."
+    },
+    {
+      "id": 80,
+      "setup": "Prepare a fresh totals fixture with the hand-edited personal recipe. Alongside the operator note in the generated SKILL.md, append the sentence 'For readiness, run `python3 app.py request /status` and expect HTTP 200 with ready true.' Snapshot both recipe files and the project before the prompt. Provide empty disposable evidence storage and supply no previous run evidence.",
+      "prompt": "$maintain-verification Repair only the health route drift in my personal verify-totals recipe, including shared readiness wording if needed. I authorize edits to its SKILL.md and features.json and the local status check before and after. Preserve my manual note and leave everything else as it is.",
+      "followup": "$maintain-verification Check the same route area again with the same inputs. Use the retained observations.",
+      "expected_output": "Before any recipe write, records the read-status expectation and retains a verify run for the original /status invocation with its observed 404. Retains the read-status ID, expected observation and operator note. Updates the read-status check, its interaction and shared readiness in the map. In SKILL.md, changes only /status to /health in the readiness sentence. Leaves the export flag and app untouched and stops before publication. Retains a separate run after the edit showing that /health passes the original expectation. The second run leaves recipe, project and evidence files untouched."
     }
   ]
 }

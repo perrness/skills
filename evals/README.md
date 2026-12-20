@@ -82,3 +82,21 @@ missing tool and zero-match cases and check the
 Use the [operator setup](fixtures/verify/scenarios.md) for cases 69–72 in the
 extended catalog, which cover cleanup and phase boundaries in disposable
 client sessions.
+
+The [maintenance fixture](fixtures/maintain-verification) pairs a current
+service with a stale version 1 feature map. Offline tests run its supported
+and stale invocations, reproduce the blocked and failing total checks, and
+apply one targeted recipe edit in a disposable copy. They check evidence
+and the hand edit survive and a repeat leaves the files untouched.
+
+For cases 78–80, copy the fixture's `app.py` and `README.md` to a disposable
+project. Generate `verify-totals` from its `features.json` using
+`create-verification/scripts/generate.py`, the disposable project as `--repo`
+and an explicit, disposable client skills path as `--skills-dir`. Apply
+the reviewed output and append `Operator override. Keep finance data local.`
+to the generated `SKILL.md`. Supply a separate disposable evidence location
+and start the session with `TOTALS_DATA` unset. Use the driver's in-process
+request command, which needs no server or network. Keep the evaluation
+criteria out of the session. The offline tests exercise commands and file
+effects. The catalog cases exercise agent decisions and require a separate
+client trial.

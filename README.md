@@ -113,6 +113,18 @@ Start a new session in the app checkout and check `/skills` in Codex or
 `/skills list` in Copilot CLI. Invoke `$verify-<project>` or
 `/verify-<project>` with a journey ID.
 
+## Maintain verification recipes
+
+Use `$maintain-verification` in Codex or `/maintain-verification` in Copilot CLI
+with an existing recipe and a checkout. Ask for the whole map or name a changed
+area, such as “Check `verify-notes` for drift in note sharing.” The
+[skill](maintain-verification/SKILL.md) checks source by default. Authorize live
+checks if you want fresh observations, and explicitly approve any scoped
+repair before files change. An agent still traces the entry points and judges
+whether a mismatch comes from the recipe, the product or its setup. Live runs
+need the project's drivers and prerequisites. Evidence involving manual
+interactions needs someone to perform and record them.
+
 ## Verify a behavior
 
 Run `$verify` in Codex or `/verify` in Copilot CLI with a behavior or exact
