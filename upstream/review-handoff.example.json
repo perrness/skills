@@ -1,0 +1,13 @@
+{
+  "mappings": [
+    {
+      "id": "grill-me",
+      "decision": "adapt",
+      "rationale": "Use the clarified reference and retain the one-question interview.",
+      "edits": {
+        "SKILL.md": "write",
+        "references/interview.md": "write"
+      }
+    }
+  ]
+}

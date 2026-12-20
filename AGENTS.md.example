@@ -16,6 +16,27 @@ its assigned role directly. Only the main conversation dispatches specialists.
   or `pr-review` for that phase alone and stop. For a workflow with a stopping
   point, run `orchestrate` only through that phase regardless of size. Use
   `grill-with-docs` only when asked for it or for documented interview decisions.
+- Use `project-audit` directly for a read-only assessment of how reliably
+  agents can work in a repository or package. Return the audit and stop.
+- Use `architecture-review` directly for a read-only review of one audit
+  finding or a named architecture boundary. When the user explicitly chooses a
+  proposal to take forward, carry its scope, acceptance checks and finding ID
+  into `orchestrate` and honor the requested endpoint.
+- Use `simplify-instructions` directly for a read-only proposal about project
+  instructions or one audit finding. Implement only the explicitly approved
+  proposal and files through `orchestrate`, honoring the project profile and
+  requested endpoint.
+- Use `create-verification` directly when asked to teach future agents how to
+  verify a project. Preview the feature map and destination for approval.
+  Require explicit team scope for project-owned output.
+- Use `maintain-verification` to check an existing feature map or recipe for
+  drift. Default to a read-only report. Carry only explicitly approved recipe
+  repairs into the selected project workflow.
+- Use `verify` directly to reproduce selected behavior and report evidence.
+  For a scoped change, use it within the current phase.
+- Use `correct` directly for a read-only proposal about a selected correction
+  or a recurring mistake in local history. Implement a selected proposal
+  through `orchestrate` only when requested.
 - Use `implement` directly for obvious mechanical edits such as correcting a
   typo or adding an item to a display list. Run a focused check. No interview
   or agents unless requested. Classify by impact. A one-line access rule

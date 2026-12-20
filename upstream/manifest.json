@@ -1,0 +1,187 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "matt",
+      "repository": "https://github.com/mattpocock/skills",
+      "ref": "refs/heads/main",
+      "root": "skills",
+      "discoverySha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+    },
+    {
+      "id": "pstack",
+      "repository": "https://github.com/cursor/plugins",
+      "ref": "refs/heads/main",
+      "root": "pstack",
+      "discoverySha": "6e5454d3122958dd6a90e7299668a37cf2440ec3"
+    }
+  ],
+  "mappings": [
+    {
+      "id": "grill-me",
+      "source": "matt",
+      "upstreamDirs": [
+        "skills/productivity/grill-me",
+        "skills/productivity/grilling"
+      ],
+      "localDestination": "grill-me",
+      "mode": "adapted",
+      "reviewedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+    },
+    {
+      "id": "grill-with-docs",
+      "source": "matt",
+      "upstreamDirs": [
+        "skills/engineering/grill-with-docs",
+        "skills/productivity/grilling",
+        "skills/engineering/domain-modeling"
+      ],
+      "localDestination": "grill-with-docs",
+      "mode": "adapted",
+      "reviewedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+    },
+    {
+      "id": "architecture-review",
+      "source": "matt",
+      "upstreamDirs": [
+        "skills/engineering/improve-codebase-architecture",
+        "skills/engineering/codebase-design"
+      ],
+      "localDestination": "architecture-review",
+      "mode": "adapted",
+      "reviewedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+    },
+    {
+      "id": "matt-tdd",
+      "source": "matt",
+      "upstreamDirs": [
+        "skills/engineering/tdd"
+      ],
+      "localDestination": null,
+      "mode": "watch-only",
+      "reviewedSha": "6634aff3416b6cd9cc6ac825ab68349096ff35eb"
+    },
+    {
+      "id": "correct",
+      "source": "pstack",
+      "upstreamDirs": [
+        "pstack/skills/correct"
+      ],
+      "localDestination": "correct",
+      "mode": "adapted",
+      "reviewedSha": "6e5454d3122958dd6a90e7299668a37cf2440ec3"
+    },
+    {
+      "id": "create-verification",
+      "source": "pstack",
+      "upstreamDirs": [
+        "pstack/skills/create-verification-skill"
+      ],
+      "localDestination": "create-verification",
+      "mode": "adapted",
+      "reviewedSha": "6e5454d3122958dd6a90e7299668a37cf2440ec3"
+    },
+    {
+      "id": "maintain-verification",
+      "source": "pstack",
+      "upstreamDirs": [
+        "pstack/skills/maintain-verification-skill"
+      ],
+      "localDestination": "maintain-verification",
+      "mode": "adapted",
+      "reviewedSha": "6e5454d3122958dd6a90e7299668a37cf2440ec3"
+    },
+    {
+      "id": "simplify-instructions",
+      "source": "pstack",
+      "upstreamDirs": [
+        "pstack/skills/no-prose"
+      ],
+      "localDestination": "simplify-instructions",
+      "mode": "adapted",
+      "reviewedSha": "6e5454d3122958dd6a90e7299668a37cf2440ec3"
+    },
+    {
+      "id": "statechart",
+      "source": "pstack",
+      "upstreamDirs": [
+        "pstack/skills/statechart"
+      ],
+      "localDestination": null,
+      "mode": "watch-only",
+      "reviewedSha": "6e5454d3122958dd6a90e7299668a37cf2440ec3"
+    },
+    {
+      "id": "design",
+      "source": null,
+      "upstreamDirs": [],
+      "localDestination": "design",
+      "mode": "personal",
+      "reviewedSha": null
+    },
+    {
+      "id": "finish-it",
+      "source": null,
+      "upstreamDirs": [],
+      "localDestination": "finish-it",
+      "mode": "personal",
+      "reviewedSha": null
+    },
+    {
+      "id": "implement",
+      "source": null,
+      "upstreamDirs": [],
+      "localDestination": "implement",
+      "mode": "personal",
+      "reviewedSha": null
+    },
+    {
+      "id": "investigate",
+      "source": null,
+      "upstreamDirs": [],
+      "localDestination": "investigate",
+      "mode": "personal",
+      "reviewedSha": null
+    },
+    {
+      "id": "orchestrate",
+      "source": null,
+      "upstreamDirs": [],
+      "localDestination": "orchestrate",
+      "mode": "personal",
+      "reviewedSha": null
+    },
+    {
+      "id": "plan",
+      "source": null,
+      "upstreamDirs": [],
+      "localDestination": "plan",
+      "mode": "personal",
+      "reviewedSha": null
+    },
+    {
+      "id": "pr-review",
+      "source": null,
+      "upstreamDirs": [],
+      "localDestination": "pr-review",
+      "mode": "personal",
+      "reviewedSha": null
+    },
+    {
+      "id": "project-audit",
+      "source": null,
+      "upstreamDirs": [],
+      "localDestination": "project-audit",
+      "mode": "personal",
+      "reviewedSha": null
+    },
+    {
+      "id": "verify",
+      "source": null,
+      "upstreamDirs": [],
+      "localDestination": "verify",
+      "mode": "personal",
+      "reviewedSha": null
+    }
+  ]
+}

@@ -38,6 +38,111 @@ Copilot uses slash commands such as `/investigate` and `/pr-review`. Its
 `/plan` command starts the built-in plan mode. To run this workflow's
 planning skill alone, ask “Use the plan skill to plan this change. Stop there.”
 
+## Audit a repository
+
+Open a session in the checkout and ask for a repository audit. In Codex use
+`$project-audit`. In Copilot CLI use `/project-audit`. Add a repository-relative
+path to narrow the audit, for example `Audit services/billing only`.
+The audit works from local files, checks for existing protections and returns
+a short list of improvements with evidence and acceptance checks. Issue
+history is optional. The checkout stays read-only.
+
+For a machine-readable reply, add `Return version 1 JSON with request ID audit-42`.
+The [audit report contract](project-audit/references/report-v1.md) defines the
+fields and links to example payloads.
+
+## Review an architecture boundary
+
+Use `$architecture-review` in Codex or `/architecture-review` in Copilot CLI.
+Name a dependency, recurring workaround or ownership question, or supply one
+audit finding and its ID. The [skill](architecture-review/SKILL.md) traces the
+path through callers, tests and the build and recommends a scoped change only
+when the evidence supports it. Reviews stay read-only. To take a proposal
+forward, explicitly select it and state where the workflow should stop.
+`orchestrate` carries the scope, acceptance checks and finding ID forward.
+
+## Simplify project instructions
+
+Use `$simplify-instructions` in Codex or `/simplify-instructions` in Copilot
+CLI. Name a project, path or audit finding. The [skill](simplify-instructions/SKILL.md)
+compares applicable instructions with executable checks, proposes edits with
+evidence and preserves local exceptions and their rationale. The proposal is
+read-only. Explicitly approve a proposal and its files to take it through
+`orchestrate`. For a local-only profile, personal edits require an approved
+local override outside the repository and stay out of commits and publication.
+
+## Teach an agent to verify an app
+
+[Install the workflow skills](#link-when-ready), then start a fresh session in
+any app checkout. Use `$create-verification` in Codex or
+`/create-verification` in Copilot CLI. For example, ask it to map the CLI's
+save-and-reload journey and preview a personal verification skill. The
+[creation skill](create-verification/SKILL.md) uses existing project drivers,
+previews setup and cleanup, and records what to observe. Approve the preview
+before creating `verify-<project>`. An authorized demo keeps its run evidence
+outside the generated skill.
+
+The helper requires Python 3.11 or newer. You can preview a reviewed
+[feature map](create-verification/fixtures/features.json) from a path outside
+this checkout. Supply physical paths if a directory has an alias, such as
+`/private/tmp` for `/tmp` on macOS. Output paths reject symlinks.
+
+```sh
+python3 /path/to/skills/create-verification/scripts/generate.py \
+  /path/to/reviewed-features.json --repo /path/to/project
+```
+
+Append `--apply` only after reviewing the map and output. A matching repeat
+leaves files untouched. Any differing output is a conflict that you can
+resolve by reviewing and editing the existing recipe directly.
+If publication stops partway through, inspect the reported output directory.
+Move the entire directory somewhere outside the client skills directories to
+preserve its contents, then rerun the preview and apply.
+The default personal preview also checks for an existing recipe in the
+native Codex and Copilot skills directories, including configured client
+homes. For an explicit destination, check your client's discovery order
+for another recipe with the same name before applying.
+
+| Scope | Discovery path |
+|---|---|
+| Personal default | `~/.agents/skills` outside the work repo for both default clients |
+| Personal with a custom client location | Pass `--skills-dir` with the directory your client scans. For custom Copilot homes, use `$COPILOT_HOME/skills`. If using Codex's legacy layout, select `$CODEX_HOME/skills`. |
+| Explicit team scope | Pass `--team` for `<project>/.agents/skills`. |
+
+Start a new session in the app checkout and check `/skills` in Codex or
+`/skills list` in Copilot CLI. Invoke `$verify-<project>` or
+`/verify-<project>` with a journey ID.
+
+## Maintain verification recipes
+
+Use `$maintain-verification` in Codex or `/maintain-verification` in Copilot CLI
+with an existing recipe and a checkout. Ask for the whole map or name a changed
+area, such as “Check `verify-notes` for drift in note sharing.” The
+[skill](maintain-verification/SKILL.md) checks source by default. Authorize live
+checks if you want fresh observations, and explicitly approve any scoped
+repair before files change. An agent still traces the entry points and judges
+whether a mismatch comes from the recipe, the product or its setup. Live runs
+need the project's drivers and prerequisites. Evidence involving manual
+interactions needs someone to perform and record them.
+
+## Verify a behavior
+
+Run `$verify` in Codex or `/verify` in Copilot CLI with a behavior or exact
+test ID. The skill maps the expected observation to an existing check,
+runs it within the authorized scope and reports what happened. For a
+structured handoff, request the [version 1 run record](verify/references/run-v1.md)
+and name where to retain its evidence.
+
+## Prevent a recurring mistake
+
+Use `$correct` in Codex or `/correct` in Copilot CLI. Describe what should
+happen and optionally point to a review comment, diff or failing test. You
+can also ask it to look for recurring mistakes in local history. The
+[skill](correct/SKILL.md) returns a read-only proposal with concrete cases
+and a verification command. To implement, select the correction and request
+the workflow endpoint. The workflow checks the original mistake and a valid
+case, uses `verify` for the fixed result and preserves independent review.
+
 ## Finish a task
 
 Once the change is ready, say **“finish it”**, use `$finish-it` in Codex or
@@ -86,6 +191,98 @@ in `$CODEX_HOME/agents/<role>.toml`. Check availability in your client.
 Removing both fields uses the session defaults. All roles inherit the
 parent's permission settings.
 
+## Check upstream skills
+
+The [inventory](upstream/inventory.md) records the initial review and
+attributions for Matt Pocock's skills and Lauren Tan's pstack. The
+[manifest](upstream/manifest.json) pins the discovery catalog and each
+mapping's reviewed commit separately. An adapted mapping can track a skill
+and its upstream dependencies together. A watch-only mapping has no local
+destination. Personal mappings identify local skills without an upstream
+review. Use unchanged mode for an upstream copy.
+
+Supply local bare Git repositories with the manifest refs and reviewed
+commits available. Keep the upstream repositories outside this checkout.
+Run this command from the skills repository.
+
+```sh
+python3 -B scripts/check_upstream.py \
+  --repo matt=/path/to/matt.git --repo pstack=/path/to/cursor-plugins.git
+```
+
+Append `--json` to print the [version 1 report](upstream/report-v1.example.json).
+The checker pins each current ref once and compares Git trees, including
+reference files, scripts and file modes. The discovery report identifies new
+skills, exact moves and deletions. A move requires an identical full tree
+under exactly one removed path and one new path. Ambiguous or edited moves
+appear as deletions and new skills. A null reviewed commit requests a first
+review. Only paths inside each source's catalog root are compared.
+
+The report gives per-source discovery revisions, per-mapping review
+revisions and the local checkout revision. Its local status compares raw
+working-copy bytes and modes to local `HEAD`, including untracked files inside
+the skill directory. The checker skips Git filters so it can inspect files
+without running configured filter commands. Line-ending conversion such as
+`core.autocrlf` can therefore appear as a local edit. Use `--local-root` to
+inspect a different skills checkout.
+A report with source, mapping or local errors exits with status 1 and still
+includes successful comparisons. Invalid manifest or command input exits
+with status 2. Identical inputs produce identical output. Checking reads
+only local repositories and leaves the manifest and installed skills alone.
+
+The JSON report uses `version: 1`, `localSha`, `sources`, `mappings` and
+`errors`. A source row gives `newSkills` with pinned tree URLs and Git tree
+IDs (`treeOid`), `movedSkills` with old and new paths, and `deletedSkills` as paths.
+`commitTime` comes from the pinned current commit. Each mapping gives the
+upstream and local paths, its tracking mode, and a `directories` array with
+skill-relative file changes. Change rows use `added`, `modified` or `deleted`
+with nullable old and new Git modes and object IDs.
+
+The mapping status is `unchanged`, `changed`, `first-review`, `moved`,
+`deleted`, `missing`, `skipped`, `personal` or `error`. A skipped row
+records its exact source revision in `skippedSha` and retains its reviewed
+base. Directory status identifies
+`unchanged`, `changed`, `moved`, `deleted` or `missing`, and only moved
+rows include `movedTo`. Local status is `clean`, `edited`, `missing`,
+`not-applicable` or `error`. Unavailable or inapplicable revision fields,
+comparison links, local destinations and commit times are JSON null.
+Check the top-level errors array for records with `scope`, `id` and
+`message` before acting on an incomplete comparison.
+
+### Weekly upstream digest
+
+The **Upstream skills digest** workflow runs on the default branch on Mondays
+at 06:23 UTC. Run the same check from this checkout with Python 3.11 or later.
+
+```sh
+digest_dir=$(mktemp -d)
+python3 -B scripts/upstream_digest.py check --output "$digest_dir"
+```
+
+The command fetches the two public manifest sources into temporary bare Git
+repositories and writes `report.json` and `summary.md` to a new or empty output
+directory.
+It exits with status 1 after writing the files if any comparison failed.
+
+Open **Actions → Upstream skills digest** and select a run to read the summary
+and download **upstream-report** under **Artifacts**. The workflow updates its
+digest issue when the review findings change, reopening a closed digest if
+needed. A clean check or identical findings leave the issue as it is. A source
+failure appears alongside successful findings before the workflow reports
+failure.
+
+To retry the upstream fetches, choose **Re-run all jobs** on a failed run or
+choose **Run workflow** on the default branch for a fresh run. To pause both
+scheduled and manual runs, choose **Disable workflow** in the workflow menu.
+To stop only the weekly schedule, remove the `schedule` trigger from the
+[workflow file](.github/workflows/upstream-digest.yml).
+
+### Review and adopt upstream changes
+
+Use the [upstream review workflow](upstream/review.md) to compare upstream
+changes with local behavior, prepare an adaptation, and stage a verified
+proposal for one PR.
+
 ## Test before installing
 
 Run `python3 -B -m unittest discover -s evals -v` with Python 3.11 or newer.
@@ -94,8 +291,21 @@ the six [Copilot profiles](copilot/agents/) with their Codex counterparts
 and validate the Copilot settings example. They check skill discovery in each
 installed CLI and role discovery and bundled model compatibility in Codex.
 Discovery checks skip missing clients. The suite makes no model calls.
-[Routing scenarios](evals/evals.json) exercise the actual conversation,
-handoffs and stopping rules separately.
+Use the [disposable workflow trials](evals/README.md) to exercise the actual
+conversation, handoffs and stopping rules.
+
+When adding a shipped skill, create a top-level directory with a `SKILL.md`
+whose frontmatter name matches its directory, and add the name to
+`SHIPPED_SKILLS` in [the installer](scripts/link.py). Keep skill references
+with their skill. Reference validation covers inline links, link definitions
+with destinations on the same or next line, and ATX heading anchors. It skips
+code spans, indented code and fenced code, including quoted fences. Validation
+treats four-space-indented list continuations as code. Place checked links
+outside those continuations.
+Put trial source fixtures under `evals/fixtures/` and upstream checkouts
+outside this repository. Keep distributable report examples with their
+skill. Run the offline suite and add a trial when the skill introduces a new
+routing or handoff rule.
 
 ## Link when ready
 
@@ -107,7 +317,7 @@ Codex is the default. Keep the checkout in place so the links stay valid.
 | Codex | `python3 scripts/link.py` | `python3 scripts/link.py --apply` |
 | Copilot CLI | `python3 scripts/link.py --client copilot` | `python3 scripts/link.py --client copilot --apply` |
 
-By default both clients share nine skill folders through symlinks in
+By default both clients share the shipped skill folders through symlinks in
 `~/.agents/skills/`. Codex [requires regular TOML files](https://github.com/openai/codex/pull/39299)
 for role dispatch, so the helper copies them to `$CODEX_HOME/agents/`
 (default `~/.codex/agents/`). Copilot links Markdown profiles in
@@ -141,8 +351,8 @@ The response identifies the role, model if known, cause and pending work.
 
 ### Upgrade an existing install
 
-Preview and apply for each installed client to link `finish-it` and install
-`high-risk-reviewer`.
+Preview and apply for each installed client to link the new shipped skills
+and install `high-risk-reviewer`.
 The helper also converts direct Codex role symlinks from this checkout to
 regular copies and retires this checkout's obsolete coordinator links. Merge
 the updated example into each project's `AGENTS.md` where you copied the old

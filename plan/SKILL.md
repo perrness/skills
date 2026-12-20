@@ -8,7 +8,14 @@ description: Turn a request or agreed design into ordered implementation steps a
 1. Reuse verified investigation context. Check the task, branch, base commit and status of `.agent/investigation.md` and any existing plan before relying on them. Verify material findings against the current worktree and requirements. Use `investigate` only for important gaps.
 2. Preserve settled design decisions. For a standalone plan with an important design choice, use `design` directly and include the recommendation. If delegated, return contradictions or missing decisions to the coordinator. Do not delegate.
 3. Order steps by dependency. Prefer a small end-to-end behavior that can be demonstrated on its own before adding the next. For each step, give the affected paths and interfaces, blockers, expected change, verification command or observation, and expected result. Identify overlapping files that need a single owner.
-4. Map each acceptance example to a step and check. Address failure handling, compatibility, staged migrations, rollout and rollback when relevant. Identify risks, unresolved decisions and any approval needed before execution. Avoid unrelated refactoring or inventing commands that the project lacks.
+4. Map the selected acceptance examples to steps and existing checks with
+   expected observations, using `verify` for behavior changes. If there is no
+   feature map, use checked project sources or identify a manual observation
+   or coverage gap. Keep this step to planning. Address failure handling,
+   compatibility, staged migrations, rollout and rollback when relevant.
+   Identify risks, unresolved decisions and any approval needed before
+   execution. Avoid unrelated refactoring or inventing commands that the
+   project lacks.
 
 If delegated, return the plan to the coordinator in your reply. Make no edits.
 For standalone work, present the plan in chat unless a written handoff is requested.

@@ -23,8 +23,9 @@ description: Make and verify an assigned change, fix a bug, or apply an approved
    other people's work. Verify any saved investigation or plan against the task,
    branch, base commit, status and current worktree before relying on it.
 2. For behavior changes, exercise one observable example at a time through the
-   public interface. When practical, see the regression test fail for the
-   intended reason, implement the smallest fix, then see it pass. For a
+   public interface. Use `verify` to confirm the acceptance mapping or recover
+   it from current project sources before editing. When practical, capture the
+   original regression failure, then implement the smallest fix. For a
    mechanical edit, a targeted comparison or existing check may suffice.
 3. Follow local architecture and naming. Keep unrelated refactors and new
    dependencies out of scope. If evidence invalidates the agreed approach or
@@ -34,7 +35,9 @@ description: Make and verify an assigned change, fix a bug, or apply an approved
 4. Cover relevant failure paths and regressions. Run focused tests first, then
    broader tests, builds, linting and static analysis as warranted. Diagnose
    failures, fix those caused by the change and rerun affected checks after
-   the last edit. Never weaken a valid test to make a check pass.
+   the last edit. Use `verify` to report the exact behavior observed for each
+   relevant example and retain evidence when needed. Never weaken a valid test
+   to make a check pass.
 5. Inspect the full scoped diff including new files. Compare it with the brief
    and check for accidental edits. Return the result to the coordinator when
    assigned. The coordinator selects and dispatches the independent review

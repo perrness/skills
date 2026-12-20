@@ -12,10 +12,10 @@ import tomllib
 import unittest
 from unittest.mock import patch
 
+from scripts.link import SHIPPED_SKILLS
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILLS = {"orchestrate", "grill-me", "grill-with-docs", "investigate",
-          "design", "plan", "implement", "pr-review", "finish-it"}
+SKILLS = set(SHIPPED_SKILLS)
 REVIEW_MODELS = {"reviewer": "gpt-6.2-sol", "high-risk-reviewer": "gpt-6.3-astra"}
 ROLES = {"investigator", "designer", "planner", "implementer", *REVIEW_MODELS}
 
@@ -45,6 +45,13 @@ class WorkflowTest(unittest.TestCase):
     def link(self, *args, check=True):
         return self.command(sys.executable, ROOT / "scripts/link.py", *args, check=check)
 
+    def copy_checkout(self):
+        checkout = self.repo / "checkout"
+        for name in ("scripts", "agents", "copilot", *SHIPPED_SKILLS):
+            shutil.copytree(ROOT / name, checkout / name,
+                            ignore=shutil.ignore_patterns("__pycache__"))
+        return checkout
+
     def test_preview_and_repeat_install(self):
         self.link()
         self.assertFalse(self.skills.exists())
@@ -67,6 +74,99 @@ class WorkflowTest(unittest.TestCase):
             self.assertFalse(target.samefile(source))
             self.assertEqual(target.read_bytes(), source.read_bytes())
         self.assertFalse(self.copilot.exists())
+
+    def test_rejects_an_accidentally_discovered_skill_before_installing(self):
+        checkout = self.copy_checkout()
+        unexpected = checkout / "fixture" / "SKILL.md"
+        unexpected.parent.mkdir()
+        unexpected.write_text("---\nname: fixture\ndescription: Test fixture\n---\n")
+        for client in ("codex", "copilot"):
+            with self.subTest(client=client):
+                result = self.command(sys.executable, checkout / "scripts/link.py",
+                                      "--client", client, "--apply", check=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Unexpected skill directories: fixture", result.stderr)
+                self.assertFalse(list(self.home.iterdir()))
+
+    def test_rejects_missing_duplicate_and_invalid_skill_references(self):
+        checkout = self.copy_checkout()
+        (checkout / "plan/SKILL.md").unlink()
+        skill = checkout / "design/SKILL.md"
+        skill.write_text(skill.read_text().replace("name: design", "name: implement")
+                         + "\n[Missing](references/missing.md)\n[Bad anchor](#absent)\n")
+        result = self.command(sys.executable, checkout / "scripts/link.py", "--apply", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        for error in ("Missing skill directories: plan", "Duplicate frontmatter names: implement",
+                      "expected 'design'", "references/missing.md", "#absent"):
+            self.assertIn(error, result.stderr)
+        self.assertFalse(list(self.home.iterdir()))
+
+    def test_skill_references_ignore_code_and_allow_parentheses(self):
+        checkout = self.copy_checkout()
+        skill = checkout / "design/SKILL.md"
+        with skill.open("a") as document:
+            document.write(
+                "\n~~~markdown\n[example](tilde.md)\n~~~\n"
+                "\n~~~markdown\n> Quoted example\n[example](quoted-content.md)\n~~~\n"
+                "\n````markdown\n```\n[example](backtick.md)\n````\n"
+                "\nUse `[example](inline.md)` as syntax.\n"
+                "\n[Read the `design` terms](references/a(b(c)).md)\n"
+            )
+        reference = skill.parent / "references/a(b(c)).md"
+        reference.parent.mkdir(exist_ok=True)
+        reference.write_text("# Terms\n")
+        result = self.command(sys.executable, checkout / "scripts/link.py", check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        reference.unlink()
+        result = self.command(sys.executable, checkout / "scripts/link.py", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid local reference 'references/a(b(c)).md'", result.stderr)
+
+    def test_multiline_reference_definitions_and_quoted_code_examples(self):
+        checkout = self.copy_checkout()
+        skill = checkout / "design/SKILL.md"
+        with skill.open("a") as document:
+            document.write(
+                "\n    [example](indented.md)\n"
+                "\n> > ~~~markdown\n> > [example](quoted.md)\n> > ~~~\n"
+                "\n[Terms][docs]\n\n[docs]:\n    <references/terms.md>\n"
+            )
+        result = self.command(sys.executable, checkout / "scripts/link.py", check=False)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid local reference 'references/terms.md'", result.stderr)
+        self.assertNotIn("indented.md", result.stderr)
+        self.assertNotIn("quoted.md", result.stderr)
+        reference = skill.parent / "references/terms.md"
+        reference.parent.mkdir(exist_ok=True)
+        reference.write_text("# Terms\n")
+        result = self.command(sys.executable, checkout / "scripts/link.py", check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    @unittest.skipUnless(shutil.which("git"), "Git required for trial capture")
+    def test_trial_capture_works_with_a_standalone_runner_and_disables_git_helpers(self):
+        source = ROOT / "evals/run.py"
+        prepared = self.command(sys.executable, "-B", source, "--client", "codex",
+                                "--case", "reused-worktree")
+        workspace = Path(prepared.stdout.splitlines()[0].removeprefix("Disposable workspace  "))
+        project = workspace / "project"
+        selected = workspace / "selected"
+        helper = workspace / "helper"
+        helper.write_text("#!/bin/sh\ntouch \"${0}.ran\"\n")
+        helper.chmod(0o700)
+        marker = helper.with_suffix(".ran")
+        self.command("git", "-C", project, "config", "core.fsmonitor", helper)
+        self.command("git", "-C", project, "config", "diff.external", helper)
+        self.command("git", "-C", project, "config", "diff.custom.textconv", helper)
+        (selected / ".gitattributes").write_text("app.py diff=custom\n")
+        with (selected / "app.py").open("a") as file:
+            file.write("# Trial observation\n")
+        runner = self.repo / "run.py"
+        shutil.copyfile(source, runner)
+        result = self.command(sys.executable, "-B", runner, "--capture", workspace)
+        snapshot = json.loads(result.stdout)
+        self.assertEqual(set(snapshot["worktrees"]), {str(project), str(selected)})
+        self.assertIn("+# Trial observation", snapshot["worktrees"][str(selected)]["unstaged"])
+        self.assertFalse(marker.exists())
 
     def test_copilot_profiles_match_codex(self):
         profiles = ROOT / "copilot/agents"
@@ -171,13 +271,9 @@ class WorkflowTest(unittest.TestCase):
                 target.unlink()
 
     def test_codex_rejects_a_hard_link_to_the_source(self):
-        checkout = self.repo / "checkout"
+        checkout = self.copy_checkout()
         script = checkout / "scripts/link.py"
-        script.parent.mkdir(parents=True)
-        shutil.copyfile(ROOT / "scripts/link.py", script)
         source = checkout / "agents/reviewer.toml"
-        source.parent.mkdir()
-        shutil.copyfile(ROOT / "agents" / source.name, source)
         target = self.codex / "agents" / source.name
         target.parent.mkdir(parents=True)
         target.hardlink_to(source)

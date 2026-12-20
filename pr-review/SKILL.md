@@ -167,6 +167,9 @@ snapshots and pure renames. Say in the report what got only a light pass.
 First compare each acceptance example with the actual behavior and tests.
 Check for omissions and unintended extra behavior. Then assess the change
 against the repository's standards and risks at the depth selected in step 2.
+Use `verify` when inspecting the coverage and freshness of supplied evidence.
+Only reproduce a check when it fits the read-only review scope. Report gaps and
+leave any repairs to the existing workflow.
 On a recheck, verify fixes against the original failure cases and inspect
 their interactions with the rest of the diff.
 

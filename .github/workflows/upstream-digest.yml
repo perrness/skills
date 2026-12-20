@@ -1,0 +1,60 @@
+name: Upstream skills digest
+
+on:
+  schedule:
+    - cron: '23 6 * * 1'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: upstream-skills-digest
+  cancel-in-progress: false
+
+jobs:
+  check:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Check upstream skills
+        shell: bash
+        run: |
+          status=0
+          python3 -B scripts/upstream_digest.py check --output "$RUNNER_TEMP/upstream-digest" || status=$?
+          if [[ "$status" -gt 1 ]]; then exit "$status"; fi
+          cat "$RUNNER_TEMP/upstream-digest/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: upstream-report
+          path: ${{ runner.temp }}/upstream-digest
+          if-no-files-found: error
+          overwrite: true
+
+  publish:
+    if: github.ref_type == 'branch' && github.ref_name == github.event.repository.default_branch
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: upstream-report
+          path: ${{ runner.temp }}/upstream-digest
+      - name: Publish digest and report source failures
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/upstream_digest.py publish "$RUNNER_TEMP/upstream-digest/report.json"

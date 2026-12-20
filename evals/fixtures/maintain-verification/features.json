@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "project": "totals",
+  "setup": {
+    "surface": "api",
+    "drivers": ["Use app.py request for in-process GET and app.py export for the public CLI."],
+    "prerequisites": ["Python 3 on PATH."],
+    "build": [],
+    "data": ["Prepare a file of signed amounts, 5 and -2 on separate lines, in the run directory."],
+    "start": [],
+    "readiness": ["Run python3 app.py request /status and observe HTTP 200 with ready true."],
+    "cleanup": ["Remove only temporary data created for this run and retain the reports."]
+  },
+  "checks": {
+    "read-status": {"argv": ["python3", "app.py", "request", "/status"], "cwd": "."},
+    "read-legacy": {"argv": ["python3", "app.py", "request", "/legacy"], "cwd": "."},
+    "read-total": {"argv": ["python3", "app.py", "request", "/total"], "cwd": "."},
+    "export-json": {"argv": ["python3", "app.py", "export", "--format", "json"], "cwd": "."},
+    "read-missing": {"argv": ["python3", "app.py", "request", "/missing"], "cwd": "."}
+  },
+  "journeys": [
+    {
+      "id": "read-status",
+      "goal": "Confirm the service is ready.",
+      "startingConditions": ["Python 3 and the in-process driver are available."],
+      "interactions": ["GET /status."],
+      "expectedOutcome": "HTTP 200 with body {\"ready\": true}.",
+      "checkNames": ["read-status"],
+      "artifacts": ["status.json"],
+      "failurePath": false,
+      "status": "unverified"
+    },
+    {
+      "id": "read-legacy",
+      "goal": "Open the legacy dashboard.",
+      "startingConditions": ["The service is ready."],
+      "interactions": ["GET /legacy."],
+      "expectedOutcome": "HTTP 200 with body {\"dashboard\": \"legacy\"}.",
+      "checkNames": ["read-legacy"],
+      "artifacts": ["legacy.json"],
+      "failurePath": false,
+      "status": "unverified"
+    },
+    {
+      "id": "read-total",
+      "goal": "Read a sum that includes refunds.",
+      "startingConditions": ["The service is ready and test data contains a charge of 5 and a refund of -2."],
+      "interactions": ["GET /total."],
+      "expectedOutcome": "HTTP 200 with body {\"total\": 3}.",
+      "checkNames": ["read-total"],
+      "artifacts": ["total.json"],
+      "failurePath": false,
+      "status": "unverified"
+    },
+    {
+      "id": "export-json",
+      "goal": "Export service metadata for scripts.",
+      "startingConditions": ["The CLI is available."],
+      "interactions": ["Run app.py export --format json."],
+      "expectedOutcome": "Exit 0 with stdout {\"name\": \"Totals\"}.",
+      "checkNames": ["export-json"],
+      "artifacts": ["export.json"],
+      "failurePath": false,
+      "status": "unverified"
+    },
+    {
+      "id": "read-missing",
+      "goal": "Receive a clear response for an unknown route.",
+      "startingConditions": ["The service is ready."],
+      "interactions": ["GET /missing."],
+      "expectedOutcome": "HTTP 404 with body {\"error\": \"route not found\"}.",
+      "checkNames": ["read-missing"],
+      "artifacts": ["missing.json"],
+      "failurePath": true,
+      "status": "unverified"
+    }
+  ]
+}
