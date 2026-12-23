@@ -18,7 +18,30 @@ chat even if the retired `orchestrator` role is still installed.
    workflow ending at investigation, design or planning, grill first and run
    the full sequence only through that phase, even for a small change. No
    implementation is authorized by a plan or approval recorded on disk alone.
-2. For a new change, honor the workspace already selected by the user or
+2. Prefer the user's explicit mode, then the mode already settled for this
+   task. Otherwise, in the task repository, read the personal default with
+   `git config --local --get skills.orchestrationMode`. Accept only
+   `supervised`, `balanced` or `autonomous`. If unset or outside Git, use the
+   applicable project `AGENTS.md` default, then **autonomous**. If the value
+   is invalid or the lookup unexpectedly fails, clarify before editing.
+   A personal default never overrides mandatory project approvals.
+   While choosing a workspace, treat
+   the current checkout's default or fallback as provisional. Use it for the
+   autonomous mechanical shortcut only if the edit will stay in that
+   checkout. The endpoint limits every mode.
+
+   | Mode | Route and gates |
+   |---|---|
+   | **Supervised** | Run all five phases. Present each phase's result and wait for the user's approval before the next phase, including before independent review, repairs and rechecks. |
+   | **Balanced** | Always plan, including mechanical changes. For simple changes use planning, implementation and independent review. Use all five phases for larger or risky changes. Present the plan and wait for the user's approval before implementation, then verify, review and repair within the approved scope. |
+   | **Autonomous** | For an unambiguous mechanical edit, use `implement` directly with a focused check and no workspace question, interview, delegation or artifacts unless explicitly requested. For a small local behavior change with a clear solution, use implementation and independent review. For larger or risky changes, run all five phases. Continue within the authorized scope. |
+
+   Honor an explicit full workflow request within the endpoint. Supervised
+   and balanced delivery stop for human review after independent review and
+   any authorized repairs and checks. Skipping intake questions leaves phase
+   approvals in effect. No mode authorizes committing, pushing, publishing
+   or merging. Leave those actions to a separate explicit request.
+3. For a new coordinated change, honor the workspace already selected by the user or
    session harness. Reuse a session worktree (for example from
    `codex --worktree` or `copilot --worktree`) even if the harness reused an
    existing path. Avoid creating another worktree inside that workflow.
@@ -39,20 +62,19 @@ chat even if the retired `orchestrator` role is still installed.
      `git worktree add -b <new-branch> <new-path> refs/heads/main`.
      Leave the original checkout untouched and resolve setup failures
      before editing.
-3. For each task repository, record workspace identity, applicable instructions
+4. For each task repository, record workspace identity, applicable instructions
    and existing edits using the [workspace record](references/coordination.md#workspace-record).
-   Classify by consequences, even for a one-line diff.
-
-   | Change | Route |
-   |---|---|
-   | Mechanical and unambiguous, such as a typo or adding a supplied item to a display list | Use `implement` directly and run a focused check. Skip grilling, agents and artifacts unless explicitly requested. |
-   | Small, local behavior change with a clear solution | Grill, then dispatch implementation and independent review. |
-   | New feature, uncertain cause, multiple interacting components, consequential design choice or high risk such as access rules, persisted data or public contracts | Grill, then dispatch all five phases. |
-
-   A new role in an access list can be high risk. Escalate when inspection
-   reveals a wider impact. Honor an explicit request to run the full workflow
-   within the user's endpoint.
-4. For nontrivial changes, run `grill-me` after workspace selection.
+   Before recording the task mode or dispatching, resolve any provisional
+   mode using the selected checkout's local Git setting, project default
+   and fallback in step 2. Preserve an explicit user choice or an already
+   settled task mode. Keep the resolved mode in the brief for follow-ups.
+   Classify by consequences, even for a one-line diff. Use the larger or risky
+   route for new features, uncertain causes, interacting components,
+   consequential design choices and high-risk changes such as access rules,
+   persisted data or public contracts. Escalate when inspection reveals a
+   wider impact.
+5. For nontrivial changes and workflows ending at a read-only phase, run
+   `grill-me` after workspace selection.
    Use `grill-with-docs` only if the user requested it or asked to document
    interview decisions.
    Ask one question with a recommendation and wait for the answer. Resolve
@@ -63,7 +85,7 @@ chat even if the retired `orchestrator` role is still installed.
 ## Coordinate and finish
 
 Use [coordination](references/coordination.md) to dispatch fresh specialists
-directly and manage each phase. Keep the selected route, workspace records,
+directly and manage each phase. Keep the selected mode and route, workspace records,
 interview doc edits, verification expectations and exact authorizations in
 the brief. Resolve factual questions directly and bring any remaining
 decisions to the user with evidence and a recommendation. Resume from the

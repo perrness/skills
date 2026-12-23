@@ -1,6 +1,6 @@
 ---
 name: implement
-description: Make and verify an assigned change, fix a bug, or apply an approved plan. Handle mechanical edits directly and route new nontrivial requests through orchestrate.
+description: Make and verify an assigned change. Handle autonomous mechanical edits and explicitly requested direct execution of approved plans. Route other changes through orchestrate.
 ---
 
 # Implement
@@ -10,10 +10,18 @@ description: Make and verify an assigned change, fix a bug, or apply an approved
 - **Assigned implementation or inline execution of a coordinated step** — work
   directly. The coordinator owns the interview, other phases and independent
   review. Never delegate, restart intake or ask the user to repeat decisions.
-- **New request in the main chat** — handle an unambiguous mechanical edit
-  directly, such as a typo or adding a supplied display-list item. Run a focused
-  check. For behavior changes, uncertain impact or an explicit workflow request,
-  use `orchestrate` before editing. Keep a previously settled brief.
+- **Explicit standalone `$implement` of an approved plan** — work directly
+  when the user requests execution without orchestration and has approved
+  the matching plan. Verify the plan and approval against the current
+  task, workspace, scope and acceptance checks. A file alone cannot
+  establish approval. Stop after checking the change and reporting the
+  result. If the plan or approval no longer applies, stop before editing
+  and surface what needs to be resolved.
+- **Other requests in the main chat** — follow `orchestrate` for mode
+  selection and routing before editing. In autonomous mode, handle an
+  unambiguous mechanical edit directly, such as a typo or adding a
+  supplied display-list item. Run a focused check. Keep a previously
+  settled brief.
 - For a request limited to analysis, design, planning or review, use that phase
   and stop without implementing.
 
@@ -30,8 +38,10 @@ description: Make and verify an assigned change, fix a bug, or apply an approved
 3. Follow local architecture and naming. Keep unrelated refactors and new
    dependencies out of scope. If evidence invalidates the agreed approach or
    requires files outside your assignment, return the conflict to the coordinator
-   before widening the change. In a direct edit, switch to `orchestrate` if the
-   change turns out to be consequential.
+   before widening the change. In a direct mechanical edit, switch to
+   `orchestrate` if the change turns out to be consequential. In standalone
+   execution of an approved plan, stop and surface any newly discovered
+   decision that falls outside the approval.
 4. Cover relevant failure paths and regressions. Run focused tests first, then
    broader tests, builds, linting and static analysis as warranted. Diagnose
    failures, fix those caused by the change and rerun affected checks after

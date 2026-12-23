@@ -2,8 +2,8 @@
 
 Start a change with `$orchestrate` in Codex or `/orchestrate` in Copilot CLI.
 The main chat asks one question at a time and recommends an answer. Once
-the decisions are settled, it dispatches the specialists directly, checks
-the result and reports back.
+the decisions are settled, it follows your [chosen workflow](#choose-how-to-work),
+checks the result and reports back.
 
 For a new change, `orchestrate` reuses any workspace selected by you or the
 session, including one selected with `codex --worktree` or `copilot --worktree`.
@@ -17,7 +17,7 @@ The examples below use Codex syntax. Jump to the [practical usage guide](#practi
 for prompts you can copy or the [integration examples](#integration-contracts-and-examples)
 for JSON fixtures.
 
-| Example request | What happens |
+| Example request | What happens with the autonomous default |
 |---|---|
 | “Add Norway to the country picker.” | Direct edit and focused check for a simple list entry. |
 | “Allow longer display names.” | Interview → implementer → reviewer. |
@@ -30,7 +30,8 @@ for JSON fixtures.
 | “Clean up the worktree for the merged task” | `finish-it` verifies the merge and removes eligible local resources created by the workflow. |
 
 Use `$investigate`, `$design`, `$plan` or `$pr-review` for a single phase.
-`$implement` also routes nontrivial work through intake. Say “skip the
+`$implement` routes new behavior changes through intake unless you explicitly
+request direct execution of an approved plan. Say “skip the
 questions” to bypass the interview and use the current checkout unless
 you specify another workspace. Say “use the full workflow” to exercise all
 five phases. Only a request for documentation or `$grill-with-docs`
@@ -39,6 +40,117 @@ enables glossary and architecture decision record (ADR) updates.
 Copilot uses slash commands such as `/investigate` and `/pr-review`. Its
 `/plan` command starts the built-in plan mode. To run this workflow's
 planning skill alone, ask “Use the plan skill to plan this change. Stop there.”
+
+## Choose how to work
+
+| Workflow | Good fit | When you review |
+|---|---|---|
+| Individual skills | Learning a codebase or controlling each assignment yourself | You start each step and request review separately. |
+| `$orchestrate supervised` | Changes to permissions, migrations or unfamiliar systems | Approve each phase before the next starts, including any repairs. |
+| `$orchestrate balanced` | Most workplace Jira tickets | Approve the plan before edits, then inspect the verified and reviewed diff. |
+| `$orchestrate autonomous` | Familiar tasks with clear acceptance criteria | Inspect the result after the risk-based workflow finishes. |
+
+These are instructions for the agent. Your client's tool permissions still
+apply. The examples use Codex syntax. For Copilot CLI, use a slash, for
+example `/orchestrate balanced`.
+
+### Set a personal default for a work repository
+
+Run this once in your local clone of each work repository.
+
+```sh
+git config --local skills.orchestrationMode balanced
+```
+
+Now start a ticket with `$orchestrate APP-123 Fix display name validation`.
+The skill reads your preference from local Git config. It applies to all
+branches and linked worktrees of this clone. It changes no tracked files
+and stays out of commits and PRs. A fresh clone needs its own setting.
+
+To check or remove your preference, run the corresponding command.
+
+```sh
+git config --local --get skills.orchestrationMode
+git config --local --unset skills.orchestrationMode
+```
+
+### How the agent chooses a mode
+
+An explicit mode wins for the task. Follow-ups keep that choice. For new
+tasks without an explicit mode, the agent checks your clone's preference,
+then the project's `AGENTS.md` default, then falls back to **autonomous**.
+Mandatory project approvals still apply. Teams that want a shared default
+can add `Default orchestration mode is balanced.` to `AGENTS.md`.
+
+“Skip the questions” leaves approval pauses in place. “Stop
+after planning” ends the request at the plan in every mode. Choosing a mode
+never authorizes a commit, push, PR or merge.
+
+### Work a Jira ticket in balanced mode
+
+Start on your ticket branch. Include the relevant Jira details so the agent
+can check the result against the ticket.
+
+```text
+$orchestrate balanced Use this checkout for APP-123.
+Raise the display name limit from 30 to 60 characters.
+Accept 60, reject 61 and keep rejecting empty names.
+```
+
+Review the proposed scope, affected files and tests. Ask for revisions or
+continue in the same conversation.
+
+```text
+I approve this plan. Implement it and continue through independent review.
+```
+
+The agent implements, verifies, gets independent review, fixes confirmed
+issues in scope and rechecks the result. Inspect the complete diff yourself,
+try the boundary cases and check any reported gaps. When ready, use
+`$finish-it commit only` for a local commit or `$finish-it` to
+[publish a PR](#finish-a-task).
+
+### Approve each phase or delegate the full change
+
+For a sensitive ticket, supervised mode runs investigation, design,
+planning, implementation with verification, and independent review. At each pause, review the
+evidence and approve the next step or ask for a revision.
+
+```text
+$orchestrate supervised Let support staff export names and emails.
+Preserve all other access rules. Include tests for denied roles.
+```
+
+For a familiar fix, autonomous mode lets the agent choose the steps based
+on risk. It can still ask about missing requirements or report a blocker.
+
+```text
+$orchestrate autonomous Fix the regression that rejects a 30-character
+display name. Keep the current limit and all other validation rules.
+```
+
+### Run individual skills yourself
+
+Send each prompt separately. Review the answer before moving on. Add
+`$design` before planning when you need to compare approaches.
+
+```text
+$investigate Trace APP-123 display name validation and its tests. No edits.
+$plan Plan the increase to 60 characters and include boundary checks.
+$implement I approve the plan above. Apply it directly without orchestration.
+$verify Check empty, 60-character and 61-character names.
+```
+
+For a fresh perspective, open a new conversation in the same checkout and
+include the original ticket criteria.
+
+```text
+$pr-review Review the APP-123 branch and all local changes, including new
+files. Names of 1–60 characters should pass the length check. Report only.
+```
+
+Decide which findings to address, rerun affected checks and review the
+final diff yourself before publishing.
 
 ## Practical usage guide
 
@@ -289,7 +401,7 @@ The main chat selects one role for the independent review phase based on
 the complete in-scope diff. See [review depth and role selection](pr-review/SKILL.md#2-choose-review-depth-and-reviewer).
 
 Each specialist run uses tokens. Higher session effort can also increase
-cost, including on small changes. Mechanical edits skip the team.
+cost, including on small changes. Autonomous mechanical edits skip the team.
 
 For a standalone Astra plan, ask “Use the planner subagent to plan this change.”
 The opening interview and a direct `$plan` run use the main chat's model.
