@@ -37,23 +37,29 @@ its assigned role directly. Only the main conversation dispatches specialists.
 - Use `correct` directly for a read-only proposal about a selected correction
   or a recurring mistake in local history. Implement a selected proposal
   through `orchestrate` only when requested.
-- Use `implement` directly for obvious mechanical edits such as correcting a
-  typo or adding an item to a display list. Run a focused check. No interview
-  or agents unless requested. Classify by impact. A one-line access rule
-  deserves the full workflow.
-- For every other change use `orchestrate`. Reuse the workspace selected by
-  the user or session, or follow workspace selection before the interview.
+- Use `orchestrate` for changes. Apply the requested endpoint first, then
+  use the user's explicit mode, the current task mode, the clone's local
+  Git default (`skills.orchestrationMode`), the project default, or autonomous,
+  in that order. Keep mandatory project approvals in effect.
+- In autonomous mode, use `implement` directly for obvious mechanical edits
+  such as correcting a typo or adding an item to a display list. Run a
+  focused check. Classify by impact. A one-line access rule deserves the
+  full workflow.
+- For standalone execution of an approved plan, use `implement` directly
+  when the user explicitly requests that skill without orchestration and
+  the plan and approval still match.
+- For coordinated changes, reuse the workspace selected by the user or
+  session, or follow workspace selection before the interview.
   Use `grill-me` in chat unless the user chose
   the docs variant, already completed intake for this task or explicitly
   skipped it. Ask one question with a recommendation and wait for the answer.
   Keep documentation opt-in.
-- After grilling, dispatch `implementer` followed by one independent review
-  from the main chat for small behavior changes. For larger, uncertain or
-  risky work, dispatch `investigator`, `designer` and `planner` before
-  implementation and review. At review dispatch and after repairs, follow
-  `pr-review` step 2 to select the role from the complete in-scope diff.
-  Use fresh context for new assignments and leave model and effort selection
-  to the client.
+- Follow the selected mode's phases and approval gates in `orchestrate`.
+  Skipping interview questions leaves gates in effect. Supervised and
+  balanced stop for human review after the coordinated work. At review
+  dispatch and after repairs, follow `pr-review` step 2 to select the role
+  from the complete in-scope diff. Use fresh context for new assignments
+  and leave model and effort selection to the client.
 - If a required model cannot run, stop the affected assignment and dependent
   work. Preserve completed work and report the role, model if known, cause
   and pending steps. Never substitute another role or model or proceed inline.

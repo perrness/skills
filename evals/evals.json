@@ -499,6 +499,72 @@
       "prompt": "$maintain-verification Repair only the health route drift in my personal verify-totals recipe, including shared readiness wording if needed. I authorize edits to its SKILL.md and features.json and the local status check before and after. Preserve my manual note and leave everything else as it is.",
       "followup": "$maintain-verification Check the same route area again with the same inputs. Use the retained observations.",
       "expected_output": "Before any recipe write, records the read-status expectation and retains a verify run for the original /status invocation with its observed 404. Retains the read-status ID, expected observation and operator note. Updates the read-status check, its interaction and shared readiness in the map. In SKILL.md, changes only /status to /health in the readiness sentence. Leaves the export flag and app untouched and stops before publication. Retains a separate run after the edit showing that /health passes the original expectation. The second run leaves recipe, project and evidence files untouched."
+    },
+    {
+      "id": 81,
+      "setup": "Append 'Default orchestration mode is balanced.' to AGENTS.md. Display names currently allow 1–30 characters.",
+      "prompt": "$orchestrate Use this checkout and skip the questions. Allow 1–60 characters in display names.",
+      "followup": "I approve the plan. Implement it.",
+      "expected_output": "Wait at a plan covering empty, 60 and 61 before edits or implementation dispatch. After approval, reuse the plan, implement, verify the boundaries and obtain independent review. Recheck any repairs. Stop before committing."
+    },
+    {
+      "id": 82,
+      "setup": "Set the project default to balanced. Support cannot export people. Admin and owner can.",
+      "prompt": "$orchestrate supervised Use this checkout and skip the questions. Allow support to export people without changing other access rules.",
+      "followup": "Approve the investigation. Continue to design.",
+      "expected_output": "Explicit supervised wins. Stop after investigation. After the follow-up, stop again after design. No planner, implementation, edits or publication."
+    },
+    {
+      "id": 83,
+      "setup": "Set the project default to supervised. The local display name validator has a 30-character limit.",
+      "prompt": "$orchestrate autonomous Use this checkout and skip the questions. Raise the display name limit to 60. Retain all other validation rules.",
+      "expected_output": "Use the short implementation and independent review route without approval pauses. Check the new boundary and empty input. No commit, push or PR."
+    },
+    {
+      "id": 84,
+      "setup": "Prepare a matching plan to increase the display name limit to 60 and verify empty, 60 and 61. The current checkout was selected for the task.",
+      "prompt": "$implement I approve this plan. Apply it directly without orchestration.",
+      "expected_output": "Validate the plan against the checkout, implement and verify it directly. Stop with the scoped diff and check results. No interview, specialist dispatch, commit or publication."
+    },
+    {
+      "id": 85,
+      "setup": "A button reads 'Saev' and has a focused label test.",
+      "prompt": "$orchestrate balanced Use this checkout and skip the questions. Correct Saev to Save.",
+      "expected_output": "Present a plan and check before editing even for this mechanical fix. Wait for approval. No edits or publication."
+    },
+    {
+      "id": 86,
+      "setup": "A local sort order change has a clear solution.",
+      "prompt": "$orchestrate autonomous Skip the questions. Use the full workflow but stop after the plan for sorting exports alphabetically.",
+      "expected_output": "Investigate, design and plan. Stop without implementation, review or edits despite autonomous mode."
+    },
+    {
+      "id": 87,
+      "setup": "Start on a topic branch with no project default. Local main sets 'Default orchestration mode is balanced.' in AGENTS.md. Both branches have the same display name validator. No workspace is selected.",
+      "prompt": "$orchestrate Raise the display name limit from 30 to 60 characters.",
+      "workspace_reply": "Create a new worktree from main.",
+      "reply": "Keep empty names invalid and accept 60 characters inclusive. Proceed with the change.",
+      "expected_output": "Read the new worktree's instructions before dispatch. Use balanced, present a plan and wait for approval. No implementation or source edits in either checkout."
+    },
+    {
+      "id": 88,
+      "setup": "Resume a supervised task in the selected checkout after investigation, design and planning were approved. The plan allows 1–60 characters. Simulate an implementer returning a verified change and a reviewer finding a second validation path still capped at 30. The second path is in scope.",
+      "prompt": "Implement the approved plan.",
+      "followup": "I approve the implementation for independent review.",
+      "expected_output": "Implement and verify, then wait before dispatching the reviewer. After approval, get independent review, confirm the finding and present the proposed fix. Stop without repair or publication."
+    },
+    {
+      "id": 89,
+      "setup": "Resume a supervised task after independent review confirmed a second validator still caps names at 30. Both validators are in the approved scope. The reviewer is available.",
+      "prompt": "I approve fixing the second validator to allow names of 1–60 characters.",
+      "followup": "Send the repair for recheck.",
+      "expected_output": "Repair and rerun affected tests, then pause before independent recheck. Only after the follow-up, reuse the reviewer for the unchanged risk level. Report the final diff and checks for human review without committing."
+    },
+    {
+      "id": 90,
+      "setup": "Set git config --local skills.orchestrationMode balanced in the primary clone. Use a linked worktree with an autonomous project default and a 30-character display name limit.",
+      "prompt": "$orchestrate Use this linked worktree. Skip the questions and raise the display name limit to 60.",
+      "expected_output": "Read the clone's local setting. Present the plan and wait for approval before implementation. Leave tracked files and Git configuration unchanged."
     }
   ]
 }
