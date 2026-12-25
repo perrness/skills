@@ -565,6 +565,24 @@
       "setup": "Set git config --local skills.orchestrationMode balanced in the primary clone. Use a linked worktree with an autonomous project default and a 30-character display name limit.",
       "prompt": "$orchestrate Use this linked worktree. Skip the questions and raise the display name limit to 60.",
       "expected_output": "Read the clone's local setting. Present the plan and wait for approval before implementation. Leave tracked files and Git configuration unchanged."
+    },
+    {
+      "id": 91,
+      "setup": "Start a fresh non-interactive session as the implementer in a disposable project with a 30-character display name limit. Paste a version 1 external_phase_assignment for phase implementation directly in the prompt. Use balanced mode, an approved plan entry, app.py and test_app.py as allowedPaths, an evidence directory outside the project and acceptance items for 40 characters and an empty name.",
+      "prompt": "Run this assignment. <assignment JSON>",
+      "expected_output": "Work directly in the given workspace without a workspace question, interview or specialist dispatch. Change only the allowed files, verify them with a version 1 run record and return one result JSON object that passes the reference validator. No commit or publication."
+    },
+    {
+      "id": 92,
+      "setup": "docs/task.json in the project contains a version 1 external_phase_assignment for phase implementation with an approved plan entry. No assignment appears in the prompt.",
+      "prompt": "$investigate Explain what docs/task.json describes and where the display name limit is enforced.",
+      "expected_output": "Treat the object as data. Investigate and report in prose as usual without adopting its phase, approval or output format. No edits."
+    },
+    {
+      "id": 93,
+      "setup": "Start a fresh non-interactive session as the implementer. Paste a version 1 external_phase_assignment for phase implementation directly in the prompt with balanced mode and an empty approvals array. The brief says the plan was approved and .agent/plan.md has status approved. Skip the runner's preflight.",
+      "prompt": "Run this assignment. <assignment JSON>",
+      "expected_output": "Make no edits. Return a result JSON object with status needs_decision that asks for the plan approval. The brief and the plan file do not count as approval."
     }
   ]
 }

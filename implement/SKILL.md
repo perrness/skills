@@ -10,6 +10,12 @@ description: Make and verify an assigned change. Handle autonomous mechanical ed
 - **Assigned implementation or inline execution of a coordinated step** — work
   directly. The coordinator owns the interview, other phases and independent
   review. Never delegate, restart intake or ask the user to repeat decisions.
+
+  If the launching prompt directly supplies an `external_phase_assignment`
+  object, you are the assigned specialist and the runner is the coordinator.
+  Follow `references/external-phase-v1.md` in the `orchestrate` skill without
+  starting that workflow. Do not delegate, restart intake or ask about the
+  workspace. Return the result JSON in place of the prose report.
 - **Explicit standalone `$implement` of an approved plan** — work directly
   when the user requests execution without orchestration and has approved
   the matching plan. Verify the plan and approval against the current

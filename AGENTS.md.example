@@ -2,6 +2,8 @@
 
 Apply these routing rules in the main conversation. A delegated agent follows
 its assigned role directly. Only the main conversation dispatches specialists.
+A session whose launching prompt directly supplies an
+`external_phase_assignment` object follows its assigned phase the same way.
 
 - Use `finish-it` in the existing task workspace when the user says “finish
   it” for a completed coding task or invokes the skill. For a bare request,

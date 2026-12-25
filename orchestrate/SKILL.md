@@ -5,6 +5,11 @@ description: Coordinate a software change from a grilling session through specia
 
 # Orchestrate
 
+If the launching prompt directly supplies an `external_phase_assignment`
+object, this session is one assigned phase of an external runner. Follow that
+phase's skill and the [phase contract](references/external-phase-v1.md), and
+stop reading here.
+
 The main chat uses the selected session model and reasoning effort to lead
 the workflow. It owns the interview, brief, specialist dispatch, decisions,
 verification and final answer. A delegated specialist follows only its
