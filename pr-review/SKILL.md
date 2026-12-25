@@ -99,8 +99,8 @@ in-scope diff, including relevant new files, and selects one role.
   complex routine reviews and routine changes on a full workflow run.
 
 Dispatch the selected read-only role with fresh context. Select `agent_type`
-where available (including Copilot's `task` tool) and use `fork_turns="none"`
-when supported. Omit model and effort overrides. Request two passes in one
+where available (including Copilot's `task` tool) or `subagent_type` in Claude
+Code's `Agent` tool, and use `fork_turns="none"` when supported. Omit model and effort overrides. Request two passes in one
 review, first for acceptance criteria and scope, then for correctness,
 regressions and test quality. Tell the reviewer to work directly.
 

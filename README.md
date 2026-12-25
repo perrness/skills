@@ -1,6 +1,7 @@
-# Engineering workflow for Codex and GitHub Copilot CLI
+# Engineering workflow for Codex, GitHub Copilot CLI and Claude Code
 
-Start a change with `$orchestrate` in Codex or `/orchestrate` in Copilot CLI.
+Start a change with `$orchestrate` in Codex or `/orchestrate` in Copilot CLI
+or Claude Code.
 The main chat asks one question at a time and recommends an answer. Once
 the decisions are settled, it follows your [chosen workflow](#choose-how-to-work),
 checks the result and reports back.
@@ -11,7 +12,8 @@ Otherwise it asks whether to use the current checkout or create a separate
 worktree on a new branch from local `main`. All phases and follow-up fixes use
 the selected workspace. Read-only requests skip this question.
 
-[Link the skills and roles](#link-when-ready) for either or both clients.
+[Link the skills and roles](#link-when-ready) for each client you use.
+For Claude Code, read the [setup notes](claude/README.md).
 For Copilot, [choose models locally](copilot/README.md) before the first run.
 The examples below use Codex syntax. Jump to the [practical usage guide](#practical-usage-guide)
 for prompts you can copy or the [integration examples](#integration-contracts-and-examples)
@@ -386,7 +388,8 @@ The host handles linked issue automation.
 Use the Codex model picker or `/model` in either CLI to choose the session
 model and effort for the interview and orchestration. The
 [Codex agent files](agents/) specify models and effort for six roles.
-Copilot uses [local per-role settings](copilot/README.md).
+Copilot uses [local per-role settings](copilot/README.md). Claude Code has
+[its own role files](claude/README.md).
 
 | Agent | Model | Effort | Responsibility |
 |---|---|---|---|
@@ -508,7 +511,8 @@ proposal for one PR.
 Run `python3 -B -m unittest discover -s evals -v` with Python 3.11 or newer.
 The tests use temporary homes to check install and upgrade safety, compare
 the six [Copilot profiles](copilot/agents/) with their Codex counterparts
-and validate the Copilot settings example. They check skill discovery in each
+and validate the Copilot settings example. They also check the skills and tool
+limits in the [Claude Code agents](claude/agents/). They check skill discovery in each
 installed CLI and role discovery and bundled model compatibility in Codex.
 Discovery checks skip missing clients. The suite makes no model calls.
 Use the [disposable workflow trials](evals/README.md) to exercise the actual
@@ -536,12 +540,15 @@ Codex is the default. Keep the checkout in place so the links stay valid.
 |---|---|---|
 | Codex | `python3 scripts/link.py` | `python3 scripts/link.py --apply` |
 | Copilot CLI | `python3 scripts/link.py --client copilot` | `python3 scripts/link.py --client copilot --apply` |
+| Claude Code | `python3 scripts/link.py --client claude` | `python3 scripts/link.py --client claude --apply` |
 
-By default both clients share the shipped skill folders through symlinks in
+By default Codex and Copilot share the shipped skill folders through symlinks in
 `~/.agents/skills/`. Codex [requires regular TOML files](https://github.com/openai/codex/pull/39299)
 for role dispatch, so the helper copies them to `$CODEX_HOME/agents/`
 (default `~/.codex/agents/`). Copilot links Markdown profiles in
-`$COPILOT_HOME/agents/` (default `~/.copilot/agents/`). The helper checks for
+`$COPILOT_HOME/agents/` (default `~/.copilot/agents/`). For Claude Code, the helper
+links skills in `$CLAUDE_CONFIG_DIR/skills/` and copies agents to
+`$CLAUDE_CONFIG_DIR/agents/` (default `~/.claude/`). The helper checks for
 conflicts and directory permissions before writing.
 
 Existing skills in `$COPILOT_HOME/skills/` take priority over shared skills.
@@ -564,6 +571,8 @@ alone. Start a fresh session in that project.
   Use `/subagents` to inspect the team after the interview.
 - In Copilot, check `/skills list` and `/agent`, then
   [configure the six roles with `/subagents`](copilot/README.md), then try
+  `/orchestrate Add a size limit to uploads.`
+- In Claude Code, check `/skills`, then try
   `/orchestrate Add a size limit to uploads.`
 
 A required model failure stops the affected assignment and dependent work.

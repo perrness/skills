@@ -47,7 +47,7 @@ class WorkflowTest(unittest.TestCase):
 
     def copy_checkout(self):
         checkout = self.repo / "checkout"
-        for name in ("scripts", "agents", "copilot", *SHIPPED_SKILLS):
+        for name in ("scripts", "agents", "copilot", "claude", *SHIPPED_SKILLS):
             shutil.copytree(ROOT / name, checkout / name,
                             ignore=shutil.ignore_patterns("__pycache__"))
         return checkout
@@ -80,7 +80,7 @@ class WorkflowTest(unittest.TestCase):
         unexpected = checkout / "fixture" / "SKILL.md"
         unexpected.parent.mkdir()
         unexpected.write_text("---\nname: fixture\ndescription: Test fixture\n---\n")
-        for client in ("codex", "copilot"):
+        for client in ("codex", "copilot", "claude"):
             with self.subTest(client=client):
                 result = self.command(sys.executable, checkout / "scripts/link.py",
                                       "--client", client, "--apply", check=False)
@@ -183,6 +183,53 @@ class WorkflowTest(unittest.TestCase):
                             "include-custom-instructions: true\n---\n\n"
                             + config["developer_instructions"])
                 self.assertEqual((profiles / f"{role}.agent.md").read_text(), expected)
+
+    def test_claude_profiles_preload_skills_and_limit_tools(self):
+        phases = {"investigator": "investigate", "designer": "design", "planner": "plan",
+                  "implementer": "implement", "reviewer": "pr-review",
+                  "high-risk-reviewer": "pr-review"}
+        profiles = ROOT / "claude/agents"
+        self.assertEqual({p.name for p in profiles.iterdir()}, {f"{r}.md" for r in ROLES})
+        for role, skill in phases.items():
+            with self.subTest(role=role):
+                header = (profiles / f"{role}.md").read_text().split("---\n")[1]
+                self.assertIn(f"name: {role}\n", header)
+                self.assertIn(f"skills:\n  - {skill}\n", header)
+                fields = dict(line.split(": ", 1) for line in header.splitlines() if ": " in line)
+                if role == "implementer":
+                    self.assertEqual(fields["disallowedTools"], "Agent")
+                else:
+                    tools = set(fields["tools"].split(", "))
+                    self.assertFalse(tools & {"Agent", "Edit", "Write", "NotebookEdit"})
+
+    def test_claude_install_uses_its_own_directory(self):
+        for custom in (False, True):
+            with self.subTest(custom=custom):
+                claude = self.home / ("custom" if custom else ".claude")
+                if custom:
+                    self.env["CLAUDE_CONFIG_DIR"] = str(claude)
+                personal = claude / "skills/grill-me/SKILL.md"
+                personal.parent.mkdir(parents=True)
+                personal.write_text("personal")
+                result = self.link("--client", "claude", "--apply", check=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse((claude / "agents").exists())
+                args = ("--client", "claude", "--skip-skill", "grill-me")
+                self.link(*args)
+                self.assertFalse((claude / "agents").exists())
+                self.link(*args, "--apply")
+                self.assertIn("Created 0 links. Roles: 0 copied", self.link(*args, "--apply").stdout)
+                self.assertEqual(personal.read_text(), "personal")
+                for skill in SKILLS - {"grill-me"}:
+                    self.assertTrue((claude / "skills" / skill).samefile(ROOT / skill))
+                for role in ROLES:
+                    target = claude / "agents" / f"{role}.md"
+                    self.assertFalse(target.is_symlink())
+                    self.assertEqual(target.read_bytes(),
+                                     (ROOT / "claude/agents" / target.name).read_bytes())
+        self.assertFalse(self.skills.exists())
+        self.assertFalse(self.codex.exists())
+        self.assertFalse(self.copilot.exists())
 
     def test_copilot_settings_example_requires_a_model_for_each_role(self):
         example = json.loads((ROOT / "copilot/settings.example.json").read_text())

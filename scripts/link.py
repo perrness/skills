@@ -1,4 +1,4 @@
-"""Preview personal Codex or Copilot CLI installs and upgrades. Use --apply to write."""
+"""Preview personal Codex, Copilot CLI or Claude Code installs and upgrades. Use --apply to write."""
 
 import argparse
 from collections import Counter
@@ -182,11 +182,15 @@ def unique_targets(source, target, alternate):
 def install_targets(client, skipped):
     home = Path.home()
     codex = Path(os.environ.get("CODEX_HOME") or home / ".codex").expanduser()
+    claude = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude").expanduser()
     if client == "copilot":
         copilot = Path(os.environ.get("COPILOT_HOME") or home / ".copilot").expanduser()
     for source in skill_sources():
         if source.name in skipped:
             print(f"Skip bundled skill  {source.name}")
+            continue
+        if client == "claude":
+            yield "Link", source, claude / "skills" / source.name
             continue
         shared = home / ".agents" / "skills" / source.name
         legacy = codex / "skills" / source.name
@@ -207,6 +211,9 @@ def install_targets(client, skipped):
         for agent in sorted((ROOT / "agents").glob("*.toml")):
             yield "Copy", agent, codex / "agents" / agent.name
         yield "Retire", ROOT / "agents/orchestrator.toml", codex / "agents/orchestrator.toml"
+    elif client == "claude":
+        for agent in sorted((ROOT / "claude/agents").glob("*.md")):
+            yield "Copy", agent, claude / "agents" / agent.name
     else:
         for agent in sorted((ROOT / "copilot/agents").glob("*.agent.md")):
             target = copilot / "agents" / agent.name
@@ -353,7 +360,7 @@ def apply(action, source, target, expected, data):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--client", choices=("codex", "copilot"), default="codex",
+    parser.add_argument("--client", choices=("codex", "copilot", "claude"), default="codex",
                         help="select the CLI to configure (default: codex)")
     parser.add_argument("--apply", action="store_true", help="apply the previewed changes")
     parser.add_argument("--skip-skill", action="append", default=[], metavar="NAME",

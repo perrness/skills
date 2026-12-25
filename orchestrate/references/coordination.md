@@ -46,7 +46,8 @@ phases and obtain fresh approval when scope, assumptions or acceptance
 criteria materially change or the prior approval no longer applies.
 
 Dispatch each specialist directly. Select the named role with `agent_type`
-where available (including Copilot's `task` tool). Use fresh context
+where available (including Copilot's `task` tool) or `subagent_type` in Claude
+Code's `Agent` tool. Use fresh context
 (`fork_turns="none"` when supported). Leave model and effort selection to
 the client and omit per-call overrides.
 
