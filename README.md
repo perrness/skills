@@ -258,7 +258,15 @@ whether to take, adapt, skip or defer the change. Stop at the preview.
 | Audit findings | `$project-audit Return version 1 JSON with request ID audit-42.` | [Audit report](project-audit/references/report-v1.md) | [Complete](project-audit/fixtures/complete.json) · [Partial](project-audit/fixtures/partial.json) · [Empty](project-audit/fixtures/empty.json) |
 | Available journeys | Read the generated recipe's `features.json`. | [Feature map](create-verification/references/feature-map-v1.md) | [Notes CLI](create-verification/fixtures/features.json) |
 | Observed results | Ask `$verify` for a version 1 run record and specify an evidence directory. | [Run record](verify/references/run-v1.md) | [Run with evidence](verify/fixtures/run.json) |
+| Phase results for an external runner | Launch a phase with an assignment. See [the runner guide](orchestrate/references/external-runner-guide.md). | [Phase contract](orchestrate/references/external-phase-v1.md) | [Golden cases](orchestrate/fixtures/external-v1/manifest.json) |
 | Upstream changes | Add `--json` to the local checker or download `report.json` from the [weekly digest](#weekly-upstream-digest). | [Upstream report](#check-upstream-skills) | [Comparison](upstream/report-v1.example.json) |
+
+A program can also run investigation, design, planning, implementation, repair
+and review as separate sessions. It supplies a JSON assignment in each
+launching prompt and validates the JSON result before moving on. This is
+opt-in, and sessions without an assignment behave as before. The
+[external runner guide](orchestrate/references/external-runner-guide.md)
+covers launch, approvals, validation and compatibility.
 
 ## Audit a repository
 

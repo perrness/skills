@@ -5,6 +5,12 @@ description: Explain how code works or diagnose a failure using source, tests an
 
 # Investigate
 
+If the launching prompt directly supplies an `external_phase_assignment`
+object, you are the assigned specialist and the runner is the coordinator.
+Follow `references/external-phase-v1.md` in the `orchestrate` skill without
+starting that workflow. Do not delegate, restart intake or ask about the
+workspace. Return the result JSON in place of the prose report.
+
 1. Define the objective, scope, and expected versus observed behavior. Read applicable repository instructions and conventions before proceeding.
 2. Find the relevant entry points and trace the important paths end to end. Locate application orchestration and domain decisions, external dependencies and adapters, persistence and data models, and any affected contracts or consumers. Follow success, error, and edge paths where they matter.
 3. Check relevant tests, similar implementations, domain terminology and architectural decisions. For a bug, isolate the smallest safe reproduction or trace a recorded failure. Compare it to a working case and identify the first point where they diverge.

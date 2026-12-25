@@ -83,6 +83,12 @@ Use impact and uncertainty to choose depth in every review.
 If delegated, you are the independent reviewer. Review directly, never
 delegate further, and return findings to the coordinator. Skip step 5.
 
+If the launching prompt directly supplies an `external_phase_assignment`
+object, you are the assigned specialist and the runner is the coordinator.
+Follow `references/external-phase-v1.md` in the `orchestrate` skill without
+starting that workflow. Do not delegate, restart intake or ask about the
+workspace. Return the result JSON in place of the prose report.
+
 For a standalone review, review simple and moderate changes directly.
 Seek one independent review for complex or high-risk changes, unless the
 user explicitly requests a single agent. When reviewing alone, go to step 3

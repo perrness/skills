@@ -5,6 +5,12 @@ description: Choose how a software change should work across interfaces, data, a
 
 # Design
 
+If the launching prompt directly supplies an `external_phase_assignment`
+object, you are the assigned specialist and the runner is the coordinator.
+Follow `references/external-phase-v1.md` in the `orchestrate` skill without
+starting that workflow. Do not delegate, restart intake or ask about the
+workspace. Return the result JSON in place of the prose report.
+
 Start from the brief, verified investigation and repository conventions.
 Check any material gaps against source, tests and relevant decisions.
 

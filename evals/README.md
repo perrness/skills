@@ -83,6 +83,22 @@ Use the [operator setup](fixtures/verify/scenarios.md) for cases 69–72 in the
 extended catalog, which cover cleanup and phase boundaries in disposable
 client sessions.
 
+The external runner checks in [test_external_runner.py](test_external_runner.py)
+cover the [phase contract](../orchestrate/references/external-phase-v1.md). They run
+every golden case, alter assignments, results and run records to look for
+bypasses, and confirm the published schemas have not changed. To run only the
+golden cases, use the reference validator.
+
+```sh
+python3 -B orchestrate/scripts/validate_external.py fixtures
+```
+
+If `jsonschema` is installed, the suite also compares the validator with it on
+altered documents. Otherwise that test is skipped. Cases 91–93 in the extended
+catalog cover how a session treats an assignment and need a separate client
+trial. Build the assignment for a disposable project with the preflight in the
+[runner guide](../orchestrate/references/external-runner-guide.md).
+
 The [maintenance fixture](fixtures/maintain-verification) pairs a current
 service with a stale version 1 feature map. Offline tests run its supported
 and stale invocations, reproduce the blocked and failing total checks, and
